@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@import 'rgf-ds/fonts.css';
+@import 'rgf-ds/theme.css';
+
+/* The design system ships the tokens. Raya only overrides what is its own. */
+@source "../node_modules/rgf-ds/dist";
+
+html,
+body,
+#root {
+  height: 100%;
+}

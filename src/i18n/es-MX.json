@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "Raya",
+    "tagline": "Nómina semanal de obra"
+  },
+  "nav": {
+    "search": "Buscar",
+    "attendance": "Asistencia",
+    "expenses": "Gastos",
+    "summary": "Resumen",
+    "weeks": "Semanas",
+    "links": "Links"
+  },
+  "auth": {
+    "signInTitle": "Entrar a Raya",
+    "signInSubtitle": "Usa la cuenta que te dieron. No hay registro público.",
+    "email": "Correo",
+    "password": "Contraseña",
+    "signIn": "Entrar",
+    "signingIn": "Entrando…",
+    "signOut": "Salir",
+    "invalidCredentials": "Correo o contraseña incorrectos.",
+    "emailRequired": "Escribe tu correo.",
+    "emailInvalid": "Ese correo no parece válido.",
+    "passwordRequired": "Escribe tu contraseña.",
+    "sessionExpired": "Tu sesión expiró. Entra de nuevo."
+  },
+  "status": {
+    "loading": "Cargando…",
+    "apiOk": "La API responde",
+    "apiDown": "La API no responde",
+    "databaseUp": "Base de datos conectada",
+    "databaseDown": "Base de datos sin conexión",
+    "preliminary": "Preliminar",
+    "closed": "Cerrada"
+  },
+  "errors": {
+    "generic": "Ocurrió un error. Intenta de nuevo.",
+    "network": "No pudimos conectarnos con el servidor.",
+    "notFound": "No encontramos esta página.",
+    "retry": "Reintentar",
+    "backHome": "Volver al inicio"
+  },
+  "empty": {
+    "comingSoon": "Esta pantalla llega en un sprint posterior.",
+    "comingSoonDetail": "Por ahora el menú y la sesión ya funcionan."
+  }
+}

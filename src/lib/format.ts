@@ -1,0 +1,74 @@
+/** Money and dates as Normis reads them: $1,234.56 and Mexican Spanish dates. */
+
+const LOCALE = 'es-MX';
+
+const money = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'MXN',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const moneyWhole = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'MXN',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+/** Amounts travel as integer cents (BR-15) and are only formatted at the edge. */
+export function formatCents(cents: number): string {
+  return money.format(cents / 100);
+}
+
+/** The pay envelope is rounded to the nearest peso (BR-15). */
+export function formatCentsAsPesos(cents: number): string {
+  return moneyWhole.format(Math.round(cents / 100));
+}
+
+/** Day values are 1, ½ or 0 (BR-01). */
+export function formatDayValue(value: number): string {
+  if (value === 0.5) return '½';
+  return String(value);
+}
+
+const longDate = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long' });
+const shortDate = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
+const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
+const time = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
+
+function toDate(value: Date | string): Date {
+  return value instanceof Date ? value : new Date(value);
+}
+
+export function formatDate(value: Date | string): string {
+  return longDate.format(toDate(value));
+}
+
+export function formatShortDate(value: Date | string): string {
+  return shortDate.format(toDate(value));
+}
+
+export function formatWeekday(value: Date | string): string {
+  return weekday.format(toDate(value));
+}
+
+export function formatTime(value: Date | string): string {
+  return time.format(toDate(value));
+}
+
+/** "Semana del 14 al 20 de diciembre de 2026" (BR-01: Monday to Sunday). */
+export function formatWeekRange(mondayValue: Date | string): string {
+  const monday = toDate(mondayValue);
+  const sunday = new Date(monday);
+  sunday.setDate(sunday.getDate() + 6);
+
+  const sameMonth = monday.getMonth() === sunday.getMonth();
+  const monthYear = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(sunday);
+
+  if (sameMonth) {
+    return `Semana del ${monday.getDate()} al ${sunday.getDate()} de ${monthYear}`;
+  }
+  const fromMonth = new Intl.DateTimeFormat(LOCALE, { month: 'long' }).format(monday);
+  return `Semana del ${monday.getDate()} de ${fromMonth} al ${sunday.getDate()} de ${monthYear}`;
+}
