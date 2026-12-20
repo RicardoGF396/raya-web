@@ -25,6 +25,11 @@
     "passwordRequired": "Escribe tu contraseña.",
     "sessionExpired": "Tu sesión expiró. Entra de nuevo."
   },
+  "config": {
+    "title": "Falta configurar Raya",
+    "missing": "Estas variables de entorno no están definidas o no son válidas:",
+    "help": "Agrégalas en el proyecto (Settings → Environment Variables en Vercel, o el archivo .env en local) y vuelve a desplegar."
+  },
   "status": {
     "loading": "Cargando…",
     "apiOk": "La API responde",
