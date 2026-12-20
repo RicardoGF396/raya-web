@@ -3,7 +3,8 @@ import { z } from 'zod';
 const schema = z.object({
   VITE_API_URL: z.string().url().default('http://localhost:3000/api/v1'),
   VITE_SUPABASE_URL: z.string().url(),
-  VITE_SUPABASE_ANON_KEY: z.string().min(1),
+  /// Publishable key (sb_publishable_...). Safe in the browser: RLS is on with no public policies.
+  VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
 });
 
 export type Env = z.infer<typeof schema>;

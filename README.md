@@ -22,7 +22,7 @@ Necesitas `raya-api` corriendo en `http://localhost:3000` para que el estado de 
 | --- | --- |
 | `VITE_API_URL` | Base de la API, por ejemplo `http://localhost:3000/api/v1` |
 | `VITE_SUPABASE_URL` | URL del proyecto de Supabase |
-| `VITE_SUPABASE_ANON_KEY` | Llave pública. Es segura en el navegador: RLS está activo y no hay políticas públicas |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | *Publishable key* (`sb_publishable_…`) de Settings → API Keys. Es segura en el navegador: RLS está activo y no hay políticas públicas |
 
 ## Pantallas
 

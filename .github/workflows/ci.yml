@@ -16,7 +16,7 @@ jobs:
     env:
       VITE_API_URL: http://localhost:3000/api/v1
       VITE_SUPABASE_URL: https://ci.supabase.co
-      VITE_SUPABASE_ANON_KEY: ci-anon-key
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
