@@ -10,3 +10,17 @@ body,
 #root {
   height: 100%;
 }
+
+/* TODO(rgf-ds): DS-02. The design system's ThemeProvider toggles the `light` / `dark` class but
+   never declares `color-scheme`, so the browser keeps painting its own widgets — autofill
+   backgrounds, scrollbars, date pickers, select menus — with the operating system's scheme. On a
+   light page under a dark OS, Chrome fills the autofilled field with its dark palette and the text
+   turns unreadable. These two rules belong in rgf-ds/theme.css, next to the token blocks.
+   See docs/design-system.md. */
+.light {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}

@@ -33,6 +33,52 @@ la pantalla queda sin rol de encabezado, así que un lector de pantalla no lo an
 la librería, para poder escribir `<CardTitle render={<h1 />}>`. El nivel del encabezado depende del
 contexto, así que la decisión es del consumidor; el design system solo debe dejarla pasar.
 
+### DS-02 · El `ThemeProvider` no declara `color-scheme`
+
+**Versión:** 0.5.0
+**Severidad:** alta — afecta a cualquier app del design system cuyo tema no coincida con el del
+sistema operativo.
+
+**Qué pasa:** `ThemeProvider` pone y quita las clases `light` / `dark` en `<html>`, pero ni él ni
+`theme.css` declaran nunca la propiedad CSS `color-scheme`. Esa propiedad es la única forma de
+decirle al navegador con qué paleta pintar *sus* controles. Sin ella, el navegador sigue al sistema
+operativo, aunque la página esté en el tema contrario.
+
+El resultado: con el sistema en oscuro y la app en claro, el navegador rellena los campos
+autocompletados con su paleta oscura — fondo azul grisáceo y texto blanco — sobre una tarjeta
+blanca. El texto queda ilegible. Lo mismo le pasa a las barras de desplazamiento, los selectores de
+fecha y los menús de `<select>`.
+
+**Cómo lo vimos:** en la pantalla de inicio de sesión, el campo de correo autocompletado por Chrome
+salía con fondo oscuro y texto blanco. El `Input` del design system no tiene la culpa: su color
+computado era el correcto (`oklch(0.145 0 0)` sobre `oklch(1 0 0)`). Lo que estaba mal era el
+esquema del documento:
+
+```
+htmlClass:        "light"     <- la app sí está en claro
+colorSchemeRoot:  "normal"    <- pero nadie se lo dijo al navegador
+sistemaEnOscuro:  true        <- así que el navegador pinta en oscuro
+```
+
+**Parche aquí:** las dos reglas al final de `src/styles.css`.
+
+**Lo que debería hacer el design system:** declararlo en `theme.css`, junto a los bloques de
+tokens, para que llegue solo a todas las apps:
+
+```css
+.light {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+```
+
+Conviene revisar también el `<meta name="color-scheme">` que las plantillas sugieran: con estas
+reglas puestas, la meta deja de decidir nada, que es justo lo que se busca.
+
+
 ## Resueltos
 
 _(todavía ninguno)_
