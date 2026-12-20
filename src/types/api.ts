@@ -72,6 +72,239 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vista previa de la importación del Excel
+         * @description Sprint 1. Lee los archivos de la semana y devuelve lo que se guardaría, con advertencias. No escribe nada. Los .xlsm se leen como datos: las macros nunca se ejecutan.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        files: string[];
+                        /** @description JSON con weekStart y el residente de cada archivo. */
+                        meta: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Vista previa con advertencias */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    startsOn: string;
+                                    label: string;
+                                };
+                                supervisors: string[];
+                                sites: {
+                                    name: string;
+                                    supervisorName: string;
+                                    sheetCount: number;
+                                }[];
+                                workers: {
+                                    workerKey: string;
+                                    fullName: string;
+                                    positions: {
+                                        position: string;
+                                        siteName: string;
+                                        weeklyWageCents: number | null;
+                                        sources: {
+                                            file: string;
+                                            sheet: string;
+                                            row: number;
+                                        }[];
+                                    }[];
+                                }[];
+                                counts: {
+                                    files: number;
+                                    sheetsRead: number;
+                                    sheetsSkipped: number;
+                                    sites: number;
+                                    workers: number;
+                                    payLines: number;
+                                };
+                                warnings: {
+                                    /** @enum {string} */
+                                    code: "worker_in_multiple_sites" | "worker_with_multiple_positions" | "wage_differs_between_sheets" | "rows_below_total" | "week_mismatch" | "wage_column_ambiguous" | "wage_breaks_br02" | "sheet_skipped_but_looks_like_payroll" | "sheet_without_header" | "malformed_header_label" | "missing_wage" | "invalid_day_value" | "day_total_exceeds_week" | "no_payroll_found";
+                                    /** @enum {string} */
+                                    severity: "blocking" | "review";
+                                    message: string;
+                                    file?: string;
+                                    sheet?: string;
+                                    row?: number;
+                                    worker?: string;
+                                }[];
+                                canConfirm: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Los archivos o el acompañamiento no son válidos */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guarda la importación ya revisada
+         * @description Sprint 1. Escribe en una sola transacción lo que la vista previa dejó, y deja el origen en el historial (BR-16). Es idempotente: repetirla no duplica personas, obras ni líneas de pago.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        preview: {
+                            week: {
+                                startsOn: string;
+                                label: string;
+                            };
+                            supervisors: string[];
+                            sites: {
+                                name: string;
+                                supervisorName: string;
+                                sheetCount: number;
+                            }[];
+                            workers: {
+                                workerKey: string;
+                                fullName: string;
+                                positions: {
+                                    position: string;
+                                    siteName: string;
+                                    weeklyWageCents: number | null;
+                                    sources: {
+                                        file: string;
+                                        sheet: string;
+                                        row: number;
+                                    }[];
+                                }[];
+                            }[];
+                            counts: {
+                                files: number;
+                                sheetsRead: number;
+                                sheetsSkipped: number;
+                                sites: number;
+                                workers: number;
+                                payLines: number;
+                            };
+                            warnings: {
+                                /** @enum {string} */
+                                code: "worker_in_multiple_sites" | "worker_with_multiple_positions" | "wage_differs_between_sheets" | "rows_below_total" | "week_mismatch" | "wage_column_ambiguous" | "wage_breaks_br02" | "sheet_skipped_but_looks_like_payroll" | "sheet_without_header" | "malformed_header_label" | "missing_wage" | "invalid_day_value" | "day_total_exceeds_week" | "no_payroll_found";
+                                /** @enum {string} */
+                                severity: "blocking" | "review";
+                                message: string;
+                                file?: string;
+                                sheet?: string;
+                                row?: number;
+                                worker?: string;
+                            }[];
+                            canConfirm: boolean;
+                        };
+                        sourceFiles: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Lo que se creó y lo que ya existía */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                weekId: string;
+                                created: {
+                                    supervisors: number;
+                                    sites: number;
+                                    workers: number;
+                                    payLines: number;
+                                    weeklyWages: number;
+                                };
+                                reused: {
+                                    supervisors: number;
+                                    sites: number;
+                                    workers: number;
+                                    payLines: number;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description La vista previa trae advertencias que impiden guardar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
