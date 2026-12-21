@@ -15,11 +15,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   Kbd,
 } from 'rgf-ds';
 import { useAuth } from '@/features/auth/auth-context';
-import { HealthBadge } from '@/features/health/health-badge';
+import { AccountSummary } from '@/features/health/account-summary';
 import { RayaMark } from '@/components/raya-mark';
 import { SearchPalette } from '@/features/people/search-palette';
 
@@ -122,12 +123,9 @@ export function AppShell() {
             <span className="truncate text-[0.85rem] font-medium">Raya</span>
             <ChevronDown aria-hidden className="ml-auto size-3.5 text-muted-foreground" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
-            {session?.user.email ? (
-              <div className="truncate px-2 py-1.5 text-sm text-slate-700">
-                {session.user.email}
-              </div>
-            ) : null}
+          <DropdownMenuContent align="start" className="w-64">
+            <AccountSummary fallbackEmail={session?.user.email} />
+            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => void handleSignOut()}>
               <LogOut aria-hidden />
               Salir
@@ -162,9 +160,6 @@ export function AppShell() {
           ))}
         </nav>
 
-        <div className="mt-auto border-t border-border p-3">
-          <HealthBadge />
-        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
