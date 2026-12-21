@@ -1,7 +1,8 @@
 /** Weeks run Monday to Sunday (BR-01). */
 
-/// The Monday of the week a date falls in, as YYYY-MM-DD.
-export function mondayOf(value: Date | string = new Date()): string {
+/// The Monday of the week a date falls in, as YYYY-MM-DD. With no date, this week on the client's
+/// clock — not UTC's, which on a Sunday evening in Mexico is already next week.
+export function mondayOf(value: Date | string = todayInMexico()): string {
   const date = typeof value === 'string' ? new Date(`${value}T00:00:00.000Z`) : value;
   const utc = new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
@@ -15,3 +16,25 @@ export function mondayOf(value: Date | string = new Date()): string {
 
 /// Monday 0 … Sunday 6, as the day columns in the Excel run (BR-01).
 export const WEEKDAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as const;
+
+/** Central Mexico, where the weeks are worked and the cutoff is read (BR-07). */
+export const BUSINESS_TIME_ZONE = 'America/Mexico_City';
+
+/// Today's date on the client's clock, as YYYY-MM-DD. Not UTC: on Sunday evening in Mexico it is
+/// already Monday in UTC, and the week shown would jump ahead by one.
+export function todayInMexico(now: Date = new Date()): string {
+  // en-CA formats as YYYY-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: BUSINESS_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/// The Monday `weeks` weeks before or after the given Monday.
+export function shiftWeek(monday: string, weeks: number): string {
+  const date = new Date(`${monday}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + weeks * 7);
+  return date.toISOString().slice(0, 10);
+}

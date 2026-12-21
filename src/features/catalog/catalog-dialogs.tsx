@@ -159,7 +159,8 @@ export function NewSiteDialog({ open, onOpenChange }: DialogProps) {
           <Field>
             <FieldLabel>Residente</FieldLabel>
             <Select
-              value={supervisorId}
+              items={(supervisors ?? []).map((supervisor) => ({ value: supervisor.id, label: supervisor.name }))}
+              value={supervisorId || null}
               onValueChange={(value) => setSupervisorId(String(value ?? ''))}
             >
               <SelectTrigger>
@@ -330,7 +331,11 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
 
           <Field>
             <FieldLabel>Obra</FieldLabel>
-            <Select value={siteId} onValueChange={(value) => setSiteId(String(value ?? ''))}>
+            <Select
+              items={(sites ?? []).map((site) => ({ value: site.id, label: site.name }))}
+              value={siteId || null}
+              onValueChange={(value) => setSiteId(String(value ?? ''))}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Sin obra" />
               </SelectTrigger>

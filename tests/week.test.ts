@@ -19,3 +19,17 @@ describe('mondayOf', () => {
     expect(mondayOf('2027-01-01')).toBe('2026-12-28');
   });
 });
+
+describe('this week, by default', () => {
+  it('is still this week on Sunday evening in Mexico, when UTC is already on Monday', async () => {
+    const { vi } = await import('vitest');
+    vi.useFakeTimers();
+    try {
+      // Sunday 27 December, 21:00 in Mexico = Monday 28 December, 03:00 UTC.
+      vi.setSystemTime(new Date('2026-12-28T03:00:00.000Z'));
+      expect(mondayOf()).toBe('2026-12-21');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

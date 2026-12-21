@@ -11,6 +11,9 @@ export default defineConfig({
   server: { port: 5173 },
   test: {
     environment: 'jsdom',
+    // Normis works in central Mexico, where a date-only string parsed as UTC lands on the day
+    // before. Pinned here, before any worker starts, so CI (which runs in UTC) tests the same thing.
+    env: { TZ: 'America/Mexico_City' },
     globals: true,
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],

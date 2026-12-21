@@ -193,6 +193,25 @@ acordarse.
 **Aquí no hay parche:** son internos de los componentes. Convive, pero conviene mirarlo de cerca
 en los `Select`, la tabla y el buscador, que es donde los dos juegos se tocan.
 
+### DS-09 · El `Select` muestra el id en vez del nombre
+
+**Versión:** 0.5.0
+**Qué pasa:** `SelectValue` muestra el **valor** elegido, no la etiqueta del `SelectItem`, salvo que a
+la raíz se le pase `items`. Con ids de base de datos, el campo cerrado enseña un UUID. Es el
+comportamiento de Base UI, y el wrapper de `rgf-ds` lo deja pasar tal cual. Además, el placeholder
+sólo aparece con `value={null}`: un estado inicial de `''` lo esconde.
+
+**Cómo lo vimos:** tres selects del Sprint 2 (residente al dar de alta una obra, obra al dar de alta
+un trabajador, obra destino de un movimiento) mostraban el UUID en producción. Confirmado con una
+prueba: sin `items`, el texto del disparador es el id.
+
+**Qué debería hacer el design system:** que `SelectValue` muestre por omisión el texto del
+`SelectItem` elegido, o que `Select` exija `items` en sus tipos. Lo primero es lo que cualquiera
+espera; lo segundo al menos lo hace imposible de olvidar.
+
+**Parche aquí:** cada `Select` de Raya recibe `items` y `value={x || null}`. Lo cubren
+`tests/transfer-dialog.test.tsx` y `tests/attendance-page.test.tsx`.
+
 ## Resueltos
 
 _(todavía ninguno)_

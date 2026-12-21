@@ -20,6 +20,7 @@ import {
 } from 'rgf-ds';
 import { useCreateTransfer } from './use-people';
 import { useSites } from '@/features/catalog/use-catalog';
+import { todayInMexico } from '@/lib/week';
 import { ApiError } from '@/lib/api-client';
 
 interface TransferDialogProps {
@@ -44,7 +45,7 @@ export function TransferDialog({
   const transfer = useCreateTransfer(workerId);
 
   const [toSiteId, setToSiteId] = useState('');
-  const [effectiveDate, setEffectiveDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [effectiveDate, setEffectiveDate] = useState(() => todayInMexico());
   const [reason, setReason] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
 
@@ -96,7 +97,11 @@ export function TransferDialog({
         <div className="flex flex-col gap-4">
           <Field>
             <FieldLabel>Obra destino</FieldLabel>
-            <Select value={toSiteId} onValueChange={(value) => setToSiteId(String(value ?? ''))}>
+            <Select
+              items={options.map((site) => ({ value: site.id, label: site.name }))}
+              value={toSiteId || null}
+              onValueChange={(value) => setToSiteId(String(value ?? ''))}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Elige una obra" />
               </SelectTrigger>
