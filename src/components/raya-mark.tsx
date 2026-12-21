@@ -1,3 +1,11 @@
+import { RAISED_TILE } from './record-icon';
+import { cn } from '@/lib/cn';
+
+/// The two slots on their own, for when the square around them is a styled box rather than a path.
+const SLOTS =
+  'M27 28.5 A7.5 7.5 0 0 1 42 28.5 V67.5 A7.5 7.5 0 0 1 27 67.5 Z ' +
+  'M54 46.5 A7.5 7.5 0 0 1 69 46.5 V67.5 A7.5 7.5 0 0 1 54 67.5 Z';
+
 interface RayaMarkProps {
   /** Side of the square, in pixels. */
   size?: number;
@@ -7,6 +15,12 @@ interface RayaMarkProps {
    * make a screen reader say the name twice.
    */
   title?: string;
+  /**
+   * `flat` is the knockout square: one colour, real holes, sits on any background. `raised` is the
+   * brand tile — blue, lit from above — for the places where the mark is an object on the surface
+   * rather than a glyph in a line of text.
+   */
+  variant?: 'flat' | 'raised';
 }
 
 /**
@@ -17,7 +31,23 @@ interface RayaMarkProps {
  * background colour: the mark sits on any surface, light or dark, without a variant. The fill is
  * `currentColor`, so it takes the text colour of wherever it is placed.
  */
-export function RayaMark({ size = 40, className, title }: RayaMarkProps) {
+export function RayaMark({ size = 40, className, title, variant = 'flat' }: RayaMarkProps) {
+  const labelling = title ? { role: 'img' as const, 'aria-label': title } : { 'aria-hidden': true };
+
+  if (variant === 'raised') {
+    return (
+      <span
+        {...labelling}
+        className={cn(RAISED_TILE, 'rounded-[22%]', className)}
+        style={{ width: size, height: size }}
+      >
+        <svg viewBox="0 0 96 96" width={size} height={size} fill="currentColor" focusable="false">
+          <path d={SLOTS} />
+        </svg>
+      </span>
+    );
+  }
+
   return (
     <svg
       width={size}

@@ -4,7 +4,9 @@ import { RequireAuth } from '@/features/auth/require-auth';
 import { SignInPage } from '@/features/auth/sign-in-page';
 import { PlaceholderPage } from '@/features/placeholder/placeholder-page';
 import { WorkerCardPage } from '@/features/people/worker-card-page';
-import { CatalogPage } from '@/features/catalog/catalog-page';
+import { SitesPage } from '@/features/catalog/sites-page';
+import { SupervisorsPage } from '@/features/catalog/supervisors-page';
+import { WorkersPage } from '@/features/catalog/workers-page';
 import { NotFoundPage } from './not-found-page';
 
 export const router = createBrowserRouter([
@@ -17,7 +19,9 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/asistencia" replace /> },
           { path: 'personas/:id', element: <WorkerCardPage /> },
-          { path: 'catalogos', element: <CatalogPage /> },
+          { path: 'obras', element: <SitesPage /> },
+          { path: 'residentes', element: <SupervisorsPage /> },
+          { path: 'trabajadores', element: <WorkersPage /> },
           { path: 'asistencia', element: <PlaceholderPage title="Asistencia" /> },
           { path: 'gastos', element: <PlaceholderPage title="Gastos" /> },
           { path: 'resumen', element: <PlaceholderPage title="Resumen" /> },

@@ -5,7 +5,10 @@ import {
   ChevronDown,
   ClipboardList,
   FileText,
-  Library,
+  Building2,
+  ChevronRight,
+  HardHat,
+  Users,
   Link2,
   LogOut,
   Receipt,
@@ -23,6 +26,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { AccountSummary } from '@/features/health/account-summary';
 import { RayaMark } from '@/components/raya-mark';
 import { SearchPalette } from '@/features/people/search-palette';
+import { RecordIcon } from '@/components/record-icon';
 
 const PRIMARY = [
   { to: '/asistencia', label: 'Asistencia', icon: ClipboardList },
@@ -32,11 +36,63 @@ const PRIMARY = [
 
 const ADMIN = [
   { to: '/semanas', label: 'Semanas', icon: CalendarDays },
-  { to: '/catalogos', label: 'Catálogos', icon: Library },
   { to: '/links', label: 'Links', icon: Link2 },
 ] as const;
 
-const ALL = [...PRIMARY, ...ADMIN];
+const RECORDS = [
+  { to: '/obras', label: 'Obras', icon: Building2 },
+  { to: '/residentes', label: 'Residentes', icon: HardHat },
+  { to: '/trabajadores', label: 'Trabajadores', icon: Users },
+] as const;
+
+const ALL = [...PRIMARY, ...RECORDS, ...ADMIN];
+
+function SectionHeader({
+  label,
+  open,
+  onToggle,
+}: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      className="group mt-5 mb-1 flex items-center gap-1 px-3 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+    >
+      <ChevronRight
+        aria-hidden
+        className={[
+          'size-3 shrink-0 transition-transform duration-150',
+          open ? 'rotate-90' : '',
+        ].join(' ')}
+      />
+      {label}
+    </button>
+  );
+}
+
+function RecordItem({ to, label, icon }: (typeof RECORDS)[number]) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        [
+          'flex h-7.5 items-center gap-2 rounded-md px-2 text-[0.95rem] transition-colors',
+          isActive
+            ? 'bg-[#F1F1F1] font-medium text-slate-900'
+            : 'text-slate-900 hover:bg-accent/60',
+        ].join(' ')
+      }
+    >
+      <RecordIcon icon={icon} />
+      <span className="truncate">{label}</span>
+    </NavLink>
+  );
+}
 
 function NavItem({ to, label, icon: Icon }: (typeof ALL)[number]) {
   return (
@@ -72,6 +128,8 @@ export function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [recordsOpen, setRecordsOpen] = useState(true);
+  const [adminOpen, setAdminOpen] = useState(true);
 
   const handleSignOut = async () => {
     await signOut();
@@ -119,7 +177,7 @@ export function AppShell() {
               />
             }
           >
-            <RayaMark size={20} className="shrink-0 rounded-[0.25rem]" />
+            <RayaMark size={20} variant="raised" />
             <span className="truncate text-[0.85rem] font-medium">Raya</span>
             <ChevronDown aria-hidden className="ml-auto size-3.5 text-muted-foreground" />
           </DropdownMenuTrigger>
@@ -151,15 +209,31 @@ export function AppShell() {
           ))}
         </nav>
 
-        <div className="px-3 pt-5 pb-1 text-[0.7rem] font-medium text-muted-foreground">
-          Administración
-        </div>
+        <SectionHeader
+          label="Registros"
+          open={recordsOpen}
+          onToggle={() => setRecordsOpen((isOpen) => !isOpen)}
+        />
+        {recordsOpen ? (
+          <nav className="flex flex-col gap-0.5 px-2" aria-label="Registros">
+            {RECORDS.map((item) => (
+              <RecordItem key={item.to} {...item} />
+            ))}
+          </nav>
+        ) : null}
+
+        <SectionHeader
+          label="Administración"
+          open={adminOpen}
+          onToggle={() => setAdminOpen((isOpen) => !isOpen)}
+        />
+        {adminOpen ? (
         <nav className="flex flex-col gap-0.5 px-2" aria-label="Administración">
           {ADMIN.map((item) => (
             <NavItem key={item.to} {...item} />
           ))}
         </nav>
-
+        ) : null}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
