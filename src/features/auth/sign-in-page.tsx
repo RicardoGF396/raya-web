@@ -124,8 +124,8 @@ export function SignInPage() {
           </ul>
         </div>
       </div>
-      <div>
-        <img src="" alt="Raya Banner" />
+      <div className="w-full">
+        <img src="/raya-banner.jpeg" alt="Raya Banner" />
       </div>
     </main>
   );
