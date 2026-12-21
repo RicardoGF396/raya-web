@@ -28,7 +28,7 @@ export function SignInPage() {
   } = useForm<SignInValues>({ resolver: zodResolver(signInSchema) });
 
   if (session) {
-    const from = (location.state as { from?: string } | null)?.from ?? '/buscar';
+    const from = (location.state as { from?: string } | null)?.from ?? '/asistencia';
     return <Navigate to={from} replace />;
   }
 

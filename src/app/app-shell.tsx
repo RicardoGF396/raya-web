@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import {
   CalendarDays,
@@ -21,6 +21,7 @@ import {
 import { useAuth } from '@/features/auth/auth-context';
 import { HealthBadge } from '@/features/health/health-badge';
 import { RayaMark } from '@/components/raya-mark';
+import { SearchPalette } from '@/features/people/search-palette';
 
 const PRIMARY = [
   { to: '/asistencia', label: 'Asistencia', icon: ClipboardList },
@@ -42,15 +43,25 @@ function NavItem({ to, label, icon: Icon }: (typeof ALL)[number]) {
       to={to}
       className={({ isActive }) =>
         [
-          'flex h-8.5 items-center gap-2 rounded-md px-2 text-[0.95rem] transition-colors',
+          'group flex h-7.5 items-center gap-2 rounded-md px-2 text-[0.95rem] transition-colors',
           isActive
             ? 'bg-[#F1F1F1] font-medium text-slate-900'
             : 'text-slate-900 hover:bg-accent/60 hover:text-foreground',
         ].join(' ')
       }
     >
-      <Icon aria-hidden className="size-4 shrink-0" />
-      <span className="truncate">{label}</span>
+      {({ isActive }) => (
+        <>
+          <Icon
+            aria-hidden
+            className={[
+              'size-4 shrink-0 transition-colors',
+              isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
+            ].join(' ')}
+          />
+          <span className="truncate">{label}</span>
+        </>
+      )}
     </NavLink>
   );
 }
@@ -59,6 +70,7 @@ export function AppShell() {
   const { session, signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
@@ -66,18 +78,30 @@ export function AppShell() {
   };
 
   // The search row shows ⌘K, so ⌘K has to work. A hint that lies is worse than no hint.
+  // `/` opens it too, which is what the old search page answered to.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        void navigate('/buscar');
+        setSearchOpen((isOpen) => !isOpen);
+        return;
       }
+
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+
+      // Never steal the key from somebody typing a slash into a field.
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || target?.isContentEditable) return;
+
+      event.preventDefault();
+      setSearchOpen(true);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigate]);
+  }, []);
 
-  /// The longest matching path wins, so /personas/:id does not light up /buscar by accident.
+  /// The longest matching path wins, so /personas/:id does not light up another entry.
   const current = ALL.filter((item) => pathname.startsWith(item.to)).sort(
     (a, b) => b.to.length - a.to.length,
   )[0];
@@ -114,7 +138,7 @@ export function AppShell() {
         <div className="px-2 pb-2 mb-2">
           <button
             type="button"
-            onClick={() => void navigate('/buscar')}
+            onClick={() => setSearchOpen(true)}
             className="flex h-8 w-full items-center gap-2 rounded-lg border border-input bg-field px-2 text-[0.8rem] text-muted-foreground shadow-xs transition-colors hover:text-foreground"
           >
             <Search aria-hidden className="size-4 shrink-0" />
@@ -153,6 +177,8 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }

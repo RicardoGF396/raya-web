@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { ArrowLeft, ArrowRightLeft, BadgeDollarSign, FileCheck2, FileX2 } from 'lucide-react';
 import {
   Badge,
@@ -21,6 +21,7 @@ import { WEEKDAY_LABELS, mondayOf } from '@/lib/week';
 /** Everything known about one person: what they are paid, and where they have been. */
 export function WorkerCardPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { data: worker, isPending, isError, error } = useWorkerCard(id);
 
   if (isPending) {
@@ -36,8 +37,8 @@ export function WorkerCardPage() {
         <p className="text-sm text-destructive" role="alert">
           {error instanceof Error ? error.message : 'No encontramos a esa persona.'}
         </p>
-        <Button variant="outline" render={<Link to="/buscar" />}>
-          <ArrowLeft aria-hidden />Volver a buscar</Button>
+        <Button variant="outline" onClick={() => void navigate(-1)}>
+          <ArrowLeft aria-hidden />Volver</Button>
       </div>
     );
   }
@@ -45,8 +46,8 @@ export function WorkerCardPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
       <div>
-        <Button variant="ghost" size="sm" render={<Link to="/buscar" />}>
-          <ArrowLeft aria-hidden />Volver a buscar</Button>
+        <Button variant="ghost" size="sm" onClick={() => void navigate(-1)}>
+          <ArrowLeft aria-hidden />Volver</Button>
       </div>
 
       <header className="flex flex-wrap items-center gap-3">

@@ -76,3 +76,12 @@ body,
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.65 0.19 261.4);
 }
+
+/* TODO(rgf-ds): DS-07. El velo del diálogo es `bg-black/10` escrito a mano, y `DialogContent`
+   monta su propio `DialogOverlay` sin dejar pasarle clases, así que no hay forma de cambiarlo
+   desde el componente. Raya es una interfaz clara: un velo negro la ensucia. Debería salir de un
+   token, como el resto del tema. Ver docs/design-system.md. */
+[data-slot='dialog-overlay'] {
+  background-color: color-mix(in oklab, var(--background) 55%, transparent);
+  backdrop-filter: blur(8px);
+}

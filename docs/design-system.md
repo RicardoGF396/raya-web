@@ -157,6 +157,23 @@ funciona.
 **Aquí no aplica:** Raya usa el mismo `oklch(0.57 0.21 261.4)` en los dos modos, 4.64:1 en ambos.
 El anillo de foco sí se aclara en oscuro, porque se mide contra el fondo y no contra el texto.
 
+### DS-07 · El velo del diálogo es negro y no se puede cambiar
+
+**Versión:** 0.5.0
+**Qué pasa:** `DialogOverlay` trae `bg-black/10` escrito a mano, y `DialogContent` monta su propio
+`<DialogOverlay />` sin argumentos, así que no hay forma de pasarle clases desde fuera. Ni
+`CommandDialog` ni ningún consumidor puede tocarlo. En una interfaz clara, un velo negro ensucia
+el blanco de debajo en vez de apagarlo.
+
+**Cómo lo vimos:** el panel de búsqueda tenía que abrirse sobre un difuminado blanco.
+
+**Qué debería hacer el design system:** sacar el color del velo a un token (`--overlay`), que por
+defecto puede seguir siendo negro translúcido, y dejar que `DialogContent` acepte props para su
+overlay.
+
+**Parche aquí:** una regla sobre `[data-slot='dialog-overlay']` en `src/styles.css`, derivada de
+`--background`, así que sigue al tema en vez de quedarse blanca en modo oscuro.
+
 ## Resueltos
 
 _(todavía ninguno)_
