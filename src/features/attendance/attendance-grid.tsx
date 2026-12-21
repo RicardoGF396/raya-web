@@ -1,6 +1,6 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Briefcase, Clock, CurrencyDollar, Hash } from '@phosphor-icons/react';
 import {
-  Badge,
   Table,
   TableBody,
   TableCell,
@@ -47,10 +47,35 @@ interface AttendanceGridProps {
 
 const dayNumber = (date: string) => Number(date.slice(8, 10));
 
+// A spreadsheet's grid: every cell carries its right and bottom rule. `border-separate` on the
+// table, because sticky cells lose their borders under `border-collapse`.
+const GRID = 'border-r border-b border-border last:border-r-0';
+const HEAD = cn(GRID, 'sticky top-0 z-10 h-10 bg-background px-3 text-[0.85rem] font-medium text-foreground');
+// The person column stays put while the week scrolls sideways; it needs a solid background.
+const PINNED = 'sticky left-0 z-20';
+// Row hover, solid on the pinned cell so the scrolled cells do not show through it.
+const ROW_HOVER = 'group-hover:bg-accent/40';
+const PINNED_HOVER = 'group-hover:bg-[color-mix(in_oklab,var(--accent)_40%,var(--background))]';
+
+function HeadLabel({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      {icon ? <span className="text-muted-foreground [&>svg]:size-3.5">{icon}</span> : null}
+      {children}
+    </span>
+  );
+}
+
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return ((words[0]?.[0] ?? '') + (words[1]?.[0] ?? '')).toUpperCase();
+}
+
 /**
- * The week of one site as a grid, person × day. Only the exceptions stand out; the cursor moves
- * with the arrows, and 1, 5 and 0 mark a day without reaching for the mouse — the spec's bar is a
- * 40-person site with three absences in under a minute.
+ * The week of one site as a grid, person × day, drawn like the record tables elsewhere in the app:
+ * full width, ruled like a spreadsheet, one line per person. Only the exceptions stand out; the
+ * cursor moves with the arrows, and 1, 5 and 0 mark a day without reaching for the mouse — the
+ * spec's bar is a 40-person site with three absences in under a minute.
  */
 export function AttendanceGrid({
   dates,
@@ -114,164 +139,173 @@ export function AttendanceGrid({
   const totalPay = rows.reduce((sum, row) => sum + (row.payCents ?? 0), 0);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-background">
-      <Table aria-label="Asistencia de la semana" className="tabular-nums">
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="sticky left-0 z-10 min-w-56 bg-background">Persona</TableHead>
-            {dates.map((date, index) => (
-              <TableHead
-                key={date}
-                className={cn('w-14 text-center', index >= 5 && 'text-muted-foreground')}
-              >
-                <span className="flex flex-col leading-tight">
-                  <span>{WEEKDAY_LABELS[index]}</span>
-                  <span className="text-xs font-normal text-muted-foreground">{dayNumber(date)}</span>
-                </span>
-              </TableHead>
-            ))}
-            <TableHead className="w-28 text-right">Extras</TableHead>
-            <TableHead className="w-16 text-right">Días</TableHead>
-            <TableHead className="w-32 text-right">Total</TableHead>
-          </TableRow>
-        </TableHeader>
+    <Table aria-label="Asistencia de la semana" className="w-full min-w-max border-separate border-spacing-0 text-sm tabular-nums">
+      <TableHeader className="[&_tr]:border-0">
+        <TableRow className="border-0 hover:bg-transparent">
+          <TableHead className={cn(HEAD, PINNED, 'z-30 w-72 min-w-72')}>Persona</TableHead>
+          <TableHead className={cn(HEAD, 'min-w-40')}>
+            <HeadLabel icon={<Briefcase aria-hidden />}>Puesto</HeadLabel>
+          </TableHead>
+          {dates.map((date, index) => (
+            <TableHead key={date} className={cn(HEAD, 'w-16 min-w-16 px-0 text-center')}>
+              <span className={cn(index >= 5 && 'text-muted-foreground')}>{WEEKDAY_LABELS[index]}</span>{' '}
+              <span className="font-normal text-muted-foreground">{dayNumber(date)}</span>
+            </TableHead>
+          ))}
+          <TableHead className={cn(HEAD, 'w-32 min-w-32')}>
+            <HeadLabel icon={<Clock aria-hidden />}>Extras</HeadLabel>
+          </TableHead>
+          <TableHead className={cn(HEAD, 'w-24 min-w-24')}>
+            <HeadLabel icon={<Hash aria-hidden />}>Días</HeadLabel>
+          </TableHead>
+          <TableHead className={cn(HEAD, 'w-36 min-w-36')}>
+            <HeadLabel icon={<CurrencyDollar aria-hidden />}>Total</HeadLabel>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
 
-        <TableBody>
-          {rows.map((row, rowIndex) => {
-            const addedByHand = handAdded.has(row.payLineId);
-            const dirty = row.cells.some((cell) => pending.has(cellKey(row.payLineId, cell.date)));
-            return (
-              <TableRow key={row.payLineId} className="hover:bg-transparent">
-                <TableCell className="sticky left-0 z-10 bg-background py-1.5">
-                  <div className="flex items-center gap-2">
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate font-medium">{row.workerName}</span>
-                      <span className="truncate text-xs text-muted-foreground">
-                        {row.position}
-                        {row.alias ? ` · ${row.alias}` : ''}
-                      </span>
-                    </div>
-                    {!row.active ? <Badge variant="outline">Baja</Badge> : null}
-                    {addedByHand ? <Badge variant="secondary">Agregada</Badge> : null}
-                  </div>
-                </TableCell>
+      <TableBody>
+        {rows.map((row, rowIndex) => {
+          const addedByHand = handAdded.has(row.payLineId);
+          const dirty = row.cells.some((cell) => pending.has(cellKey(row.payLineId, cell.date)));
+          return (
+            <TableRow key={row.payLineId} className="group border-0 hover:bg-transparent">
+              <TableCell className={cn(GRID, PINNED, PINNED_HOVER, 'h-9 bg-background py-0')}>
+                <div className="flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="grid size-5 shrink-0 place-items-center rounded-md bg-muted text-[0.6rem] font-semibold text-muted-foreground"
+                  >
+                    {initials(row.workerName)}
+                  </span>
+                  <span className="truncate">{row.workerName}</span>
+                  {row.alias ? <span className="truncate text-muted-foreground">{row.alias}</span> : null}
+                  {!row.active ? (
+                    <span className="rounded-sm bg-muted px-1.5 text-[0.7rem] text-muted-foreground">Baja</span>
+                  ) : null}
+                  {addedByHand ? (
+                    <span className="rounded-sm bg-primary/10 px-1.5 text-[0.7rem] text-primary">Agregada</span>
+                  ) : null}
+                </div>
+              </TableCell>
+              <TableCell className={cn(GRID, ROW_HOVER, 'h-9 py-0')}>
+                <span className="truncate">{row.position}</span>
+              </TableCell>
 
-                {row.cells.map((cell, dayIndex) => {
-                  const key = cellKey(row.payLineId, cell.date);
-                  const edit = pending.get(key);
-                  const value = shownValue(cell, edit);
-                  const editable = isEditable(cell, { weekClosed: readOnly, addedByHand });
-                  const elsewhere = cell.elsewhere.reduce((sum, other) => sum + other.value, 0);
-                  const greyed = !editable && value === null;
-                  const focused = cursor.row === rowIndex && cursor.day === dayIndex;
-                  const label =
-                    `${row.workerName}, ${WEEKDAY_LABELS[dayIndex]} ${dayNumber(cell.date)}: ` +
-                    (value !== null
-                      ? `${formatDayValue(value)} día`
-                      : greyed && elsewhere > 0
-                        ? `en ${cell.elsewhere.map((other) => other.siteName).join(' y ')}`
-                        : 'sin registro') +
-                    (edit ? ', sin guardar' : '');
+              {row.cells.map((cell, dayIndex) => {
+                const key = cellKey(row.payLineId, cell.date);
+                const edit = pending.get(key);
+                const value = shownValue(cell, edit);
+                const editable = isEditable(cell, { weekClosed: readOnly, addedByHand });
+                const elsewhere = cell.elsewhere.reduce((sum, other) => sum + other.value, 0);
+                const greyed = !editable && value === null;
+                const focused = cursor.row === rowIndex && cursor.day === dayIndex;
+                const absence = editable && value === 0 && defaultDayValue(dayIndex) > 0;
+                const label =
+                  `${row.workerName}, ${WEEKDAY_LABELS[dayIndex]} ${dayNumber(cell.date)}: ` +
+                  (value !== null
+                    ? `${formatDayValue(value)} día`
+                    : greyed && elsewhere > 0
+                      ? `en ${cell.elsewhere.map((other) => other.siteName).join(' y ')}`
+                      : 'sin registro') +
+                  (edit ? ', sin guardar' : '');
 
-                  const button = (
-                    <button
-                      type="button"
-                      ref={(node) => {
-                        if (node) cells.current.set(`${rowIndex}:${dayIndex}`, node);
-                        else cells.current.delete(`${rowIndex}:${dayIndex}`);
-                      }}
-                      tabIndex={focused ? 0 : -1}
-                      aria-label={label}
-                      aria-disabled={!editable || undefined}
-                      onFocus={() => setCursor({ row: rowIndex, day: dayIndex })}
-                      onClick={() => editable && onSetDay(row, cell, nextDayValue(value, dayIndex))}
-                      onKeyDown={(event) => onKeyDown(event, rowIndex, dayIndex, editable)}
-                      className={cn(
-                        'relative flex h-10 w-full items-center justify-center text-sm outline-none transition-colors',
-                        'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
-                        editable ? 'cursor-pointer hover:bg-accent/60' : 'cursor-default',
-                        greyed && 'bg-muted/50 text-muted-foreground',
-                        editable && value === 0 && defaultDayValue(dayIndex) > 0 && 'bg-destructive/10 font-medium text-destructive',
-                        editable &&
-                          isException(value, dayIndex) &&
-                          !(value === 0 && defaultDayValue(dayIndex) > 0) &&
-                          'bg-warning/15 font-medium',
-                        violations.has(key) && 'ring-2 ring-inset ring-destructive',
-                      )}
-                    >
-                      {value !== null ? formatDayValue(value) : greyed && elsewhere > 0 ? formatDayValue(elsewhere) : '—'}
-                      {edit ? (
-                        <span aria-hidden className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
-                      ) : null}
-                      {cell.late ? (
-                        <span aria-hidden className="absolute bottom-1 left-1 size-1.5 rounded-full bg-warning" />
-                      ) : null}
-                    </button>
-                  );
+                const button = (
+                  <button
+                    type="button"
+                    ref={(node) => {
+                      if (node) cells.current.set(`${rowIndex}:${dayIndex}`, node);
+                      else cells.current.delete(`${rowIndex}:${dayIndex}`);
+                    }}
+                    tabIndex={focused ? 0 : -1}
+                    aria-label={label}
+                    aria-disabled={!editable || undefined}
+                    onFocus={() => setCursor({ row: rowIndex, day: dayIndex })}
+                    onClick={() => editable && onSetDay(row, cell, nextDayValue(value, dayIndex))}
+                    onKeyDown={(event) => onKeyDown(event, rowIndex, dayIndex, editable)}
+                    className={cn(
+                      'relative flex h-9 w-full items-center justify-center outline-none',
+                      // The selected cell gets the blue outline a spreadsheet gives it.
+                      'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
+                      editable ? 'cursor-pointer hover:bg-accent' : 'cursor-default',
+                      greyed && 'bg-muted/60 text-muted-foreground',
+                      absence && 'bg-destructive/10 font-medium text-destructive',
+                      editable && !absence && isException(value, dayIndex) && 'bg-warning/15 font-medium',
+                      violations.has(key) && 'ring-2 ring-inset ring-destructive',
+                    )}
+                  >
+                    {value !== null ? formatDayValue(value) : greyed && elsewhere > 0 ? formatDayValue(elsewhere) : ''}
+                    {edit ? <span aria-hidden className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" /> : null}
+                    {cell.late ? (
+                      <span aria-hidden className="absolute bottom-1 left-1 size-1.5 rounded-full bg-warning" />
+                    ) : null}
+                  </button>
+                );
 
-                  const hint = greyed && elsewhere > 0
+                const hint =
+                  greyed && elsewhere > 0
                     ? cell.elsewhere.map((other) => `En ${other.siteName}: ${formatDayValue(other.value)}`).join(' · ')
                     : cell.late
                       ? 'Se capturó después del corte'
                       : null;
 
-                  return (
-                    <TableCell key={cell.date} className="p-0">
-                      {hint ? (
-                        <Tooltip>
-                          <TooltipTrigger render={button} />
-                          <TooltipContent>{hint}</TooltipContent>
-                        </Tooltip>
-                      ) : (
-                        button
-                      )}
-                    </TableCell>
-                  );
-                })}
+                return (
+                  <TableCell key={cell.date} className={cn(GRID, ROW_HOVER, 'p-0')}>
+                    {hint ? (
+                      <Tooltip>
+                        <TooltipTrigger render={button} />
+                        <TooltipContent>{hint}</TooltipContent>
+                      </Tooltip>
+                    ) : (
+                      button
+                    )}
+                  </TableCell>
+                );
+              })}
 
-                <TableCell className="p-0 text-right">
-                  <OvertimePopover
-                    row={row}
-                    pending={pending}
-                    readOnly={readOnly}
-                    addedByHand={addedByHand}
-                    onSetOvertime={onSetOvertime}
-                  />
-                </TableCell>
-                <TableCell className="text-right">{formatDays(rowDays(row, pending))}</TableCell>
-                <TableCell className="text-right">
-                  {row.payCents === null ? (
-                    <span className="text-xs text-muted-foreground">Sin sueldo</span>
-                  ) : (
-                    <span
-                      className={cn(dirty && 'text-muted-foreground')}
-                      title={dirty ? 'Se recalcula al guardar' : undefined}
-                    >
-                      {formatCents(row.payCents)}
-                    </span>
-                  )}
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-
-        <TableFooter>
-          <TableRow className="hover:bg-transparent">
-            <TableCell className="sticky left-0 z-10 bg-muted font-medium">
-              {rows.length === 1 ? '1 persona' : `${rows.length} personas`}
-            </TableCell>
-            {dayTotals.map((total, index) => (
-              <TableCell key={dates[index]} className="text-center text-muted-foreground">
-                {formatDays(total)}
+              <TableCell className={cn(GRID, ROW_HOVER, 'p-0')}>
+                <OvertimePopover
+                  row={row}
+                  pending={pending}
+                  readOnly={readOnly}
+                  addedByHand={addedByHand}
+                  onSetOvertime={onSetOvertime}
+                />
               </TableCell>
-            ))}
-            <TableCell className="text-right">{totalOvertime > 0 ? formatCents(totalOvertime) : '—'}</TableCell>
-            <TableCell className="text-right font-medium">{formatDays(totalDays)}</TableCell>
-            <TableCell className="text-right font-medium">{formatCents(totalPay)}</TableCell>
-          </TableRow>
-        </TableFooter>
-      </Table>
-    </div>
+              <TableCell className={cn(GRID, ROW_HOVER, 'h-9 py-0 text-right')}>{formatDays(rowDays(row, pending))}</TableCell>
+              <TableCell className={cn(GRID, ROW_HOVER, 'h-9 py-0 text-right')}>
+                {row.payCents === null ? (
+                  <span className="text-muted-foreground">Sin sueldo</span>
+                ) : (
+                  <span className={cn(dirty && 'text-muted-foreground')} title={dirty ? 'Se recalcula al guardar' : undefined}>
+                    {formatCents(row.payCents)}
+                  </span>
+                )}
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+
+      <TableFooter className="border-0 bg-transparent font-normal">
+        <TableRow className="border-0 hover:bg-transparent">
+          <TableCell className={cn(GRID, PINNED, 'h-10 bg-background py-0 text-right')}>
+            <span className="font-medium">{rows.length}</span>{' '}
+            <span className="text-muted-foreground">{rows.length === 1 ? 'persona' : 'personas'}</span>
+          </TableCell>
+          <TableCell className={cn(GRID, 'h-10 py-0')} />
+          {dayTotals.map((total, index) => (
+            <TableCell key={dates[index]} className={cn(GRID, 'h-10 py-0 text-center text-muted-foreground')}>
+              {formatDays(total)}
+            </TableCell>
+          ))}
+          <TableCell className={cn(GRID, 'h-10 py-0 text-right text-muted-foreground')}>
+            {totalOvertime > 0 ? formatCents(totalOvertime) : ''}
+          </TableCell>
+          <TableCell className={cn(GRID, 'h-10 py-0 text-right font-medium')}>{formatDays(totalDays)}</TableCell>
+          <TableCell className={cn(GRID, 'h-10 py-0 text-right font-medium')}>{formatCents(totalPay)}</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
   );
 }

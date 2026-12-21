@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
-import { CalendarPlus, CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { Buildings, CalendarPlus, CaretLeft, CaretRight, Clock, DeviceMobile, Lock, UserCircle } from '@phosphor-icons/react';
 import {
   Alert,
   AlertDescription,
-  Badge,
   Button,
   ButtonGroup,
   Empty,
@@ -101,32 +100,27 @@ export function AttendancePage() {
   const lockedHint = navigationLocked ? 'Guarda o descarta los cambios antes de cambiar de semana u obra.' : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Asistencia</h1>
-        <p className="text-sm text-muted-foreground">
-          La semana se llena sola: marca sólo las faltas y los medios días. Teclas <Kbd>1</Kbd>, <Kbd>5</Kbd> para
-          medio día y <Kbd>0</Kbd>; las flechas recorren la tabla.
-        </p>
-      </header>
-
-      <div className="flex flex-wrap items-center gap-2" title={lockedHint}>
+    // Full width and flush to the top bar, like a spreadsheet: the shell pads every page by p-6
+    // (1.5rem), and this one takes that padding back. If more pages go full width, the shell
+    // should offer a flush layout instead of each page undoing its padding.
+    <div className="-m-6 flex h-[calc(100%+3rem)] min-h-0 flex-col">
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4" title={lockedHint}>
         <ButtonGroup>
           <Button
             variant="outline"
-            size="icon"
+            size="icon-sm"
             aria-label="Semana anterior"
             disabled={navigationLocked}
             onClick={() => update({ semana: shiftWeek(monday, -1) })}
           >
             <CaretLeft aria-hidden />
           </Button>
-          <Button variant="outline" disabled className="min-w-64 disabled:opacity-100">
+          <Button variant="outline" size="sm" disabled className="min-w-60 disabled:opacity-100">
             {formatWeekRange(monday)}
           </Button>
           <Button
             variant="outline"
-            size="icon"
+            size="icon-sm"
             aria-label="Semana siguiente"
             disabled={navigationLocked}
             onClick={() => update({ semana: shiftWeek(monday, 1) })}
@@ -135,7 +129,7 @@ export function AttendancePage() {
           </Button>
         </ButtonGroup>
         {monday !== thisMonday ? (
-          <Button variant="ghost" disabled={navigationLocked} onClick={() => update({ semana: null })}>
+          <Button variant="ghost" size="sm" disabled={navigationLocked} onClick={() => update({ semana: null })}>
             Esta semana
           </Button>
         ) : null}
@@ -148,7 +142,8 @@ export function AttendancePage() {
             update({ residente: value === ALL_SUPERVISORS || !value ? null : String(value), obra: null })
           }
         >
-          <SelectTrigger aria-label="Residente" className="min-w-48">
+          <SelectTrigger size="sm" aria-label="Residente" className="min-w-48">
+            <UserCircle aria-hidden className="text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -166,7 +161,8 @@ export function AttendancePage() {
           disabled={navigationLocked || siteItems.length === 0}
           onValueChange={(value) => update({ obra: value ? String(value) : null })}
         >
-          <SelectTrigger aria-label="Obra" className="min-w-56">
+          <SelectTrigger size="sm" aria-label="Obra" className="min-w-56">
+            <Buildings aria-hidden className="text-muted-foreground" />
             <SelectValue placeholder="Sin obras" />
           </SelectTrigger>
           <SelectContent>
@@ -177,18 +173,20 @@ export function AttendancePage() {
             ))}
           </SelectContent>
         </Select>
-
-        <WeekStatus week={week.data ?? null} />
       </div>
 
       {sites.isPending || week.isPending ? (
-        <Skeleton className="h-96 w-full" />
+        <div className="p-4">
+          <Skeleton className="h-96 w-full" />
+        </div>
       ) : sites.isError || week.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription>{(sites.error ?? week.error)?.message}</AlertDescription>
-        </Alert>
+        <div className="p-4">
+          <Alert variant="destructive">
+            <AlertDescription>{(sites.error ?? week.error)?.message}</AlertDescription>
+          </Alert>
+        </div>
       ) : !site ? (
-        <Empty className="border">
+        <Empty className="flex-1">
           <EmptyHeader>
             <EmptyTitle>No hay obras que mostrar</EmptyTitle>
             <EmptyDescription>
@@ -199,7 +197,7 @@ export function AttendancePage() {
           </EmptyHeader>
         </Empty>
       ) : week.data === null ? (
-        <Empty className="border">
+        <Empty className="flex-1">
           <EmptyHeader>
             <EmptyTitle>Esta semana todavía no está abierta</EmptyTitle>
             <EmptyDescription>
@@ -234,18 +232,40 @@ export function AttendancePage() {
   );
 }
 
-function WeekStatus({ week }: { week: Week | null }) {
-  if (!week) return null;
-  if (week.status === 'closed') return <Badge variant="secondary">Cerrada</Badge>;
-  if (week.pastCutoff) {
+/// A chip in the second toolbar row, like a sort or filter pill: a quiet label and its value.
+function Chip({ icon, children, title }: { icon: ReactNode; children: ReactNode; title?: string }) {
+  return (
+    <span
+      title={title}
+      className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2 text-[0.8rem] text-muted-foreground [&>svg]:size-3.5"
+    >
+      {icon}
+      {children}
+    </span>
+  );
+}
+
+function WeekStatus({ week }: { week: Week }) {
+  if (week.status === 'closed') {
     return (
-      <Badge variant="outline" title="Lo que guardes ahora queda marcado como tardío.">
-        <span aria-hidden className="size-1.5 rounded-full bg-warning" />
-        Pasó el corte · {cutoffLabel(week.cutoffAt)}
-      </Badge>
+      <Chip icon={<Lock aria-hidden />} title="Las correcciones van como ajuste en la semana siguiente.">
+        <span className="font-medium text-foreground">Semana cerrada</span>
+      </Chip>
     );
   }
-  return <span className="text-sm text-muted-foreground">Corte: {cutoffLabel(week.cutoffAt)}</span>;
+  if (week.pastCutoff) {
+    return (
+      <Chip icon={<Clock aria-hidden />} title="Lo que guardes ahora queda marcado como tardío.">
+        <span aria-hidden className="size-1.5 rounded-full bg-warning" />
+        Pasó el corte <span className="font-medium text-foreground">{cutoffLabel(week.cutoffAt)}</span>
+      </Chip>
+    );
+  }
+  return (
+    <Chip icon={<Clock aria-hidden />}>
+      Corte <span className="font-medium text-foreground">{cutoffLabel(week.cutoffAt)}</span>
+    </Chip>
+  );
 }
 
 /**
@@ -343,12 +363,20 @@ function SiteWeek({
     return () => window.removeEventListener('keydown', onKey);
   }, [submit]);
 
-  if (matrix.isPending) return <Skeleton className="h-96 w-full" />;
+  if (matrix.isPending) {
+    return (
+      <div className="p-4">
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
   if (matrix.isError) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription>{matrix.error.message}</AlertDescription>
-      </Alert>
+      <div className="p-4">
+        <Alert variant="destructive">
+          <AlertDescription>{matrix.error.message}</AlertDescription>
+        </Alert>
+      </div>
     );
   }
 
@@ -356,19 +384,30 @@ function SiteWeek({
   const addRow = (line: HandAddedPayLine) => setAdded((current) => [...current, handAddedRow(line, data.dates)]);
 
   return (
-    <div className="flex flex-col gap-3">
-      {data.site.signatureCapture ? (
-        <Alert>
-          <AlertDescription>
-            Esta obra registra con firma desde el celular, así que no recibe días por omisión. Aquí puedes corregirlos.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          {readOnly ? 'La semana está cerrada: las correcciones van como ajuste en la siguiente.' : null}
-        </p>
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
+        <WeekStatus week={week} />
+        {data.site.signatureCapture ? (
+          <Chip
+            icon={<DeviceMobile aria-hidden />}
+            title="Esta obra registra con firma desde el celular, así que no recibe días por omisión. Aquí puedes corregirlos."
+          >
+            Captura en celular
+          </Chip>
+        ) : null}
+        <span className="ml-auto hidden items-center gap-1.5 text-[0.8rem] text-muted-foreground lg:flex">
+          <KbdGroup>
+            <Kbd>1</Kbd>
+            <Kbd>5</Kbd>
+            <Kbd>0</Kbd>
+          </KbdGroup>
+          marcan el día ·
+          <KbdGroup>
+            <Kbd>⌘</Kbd>
+            <Kbd>S</Kbd>
+          </KbdGroup>
+          guarda
+        </span>
         <AddPersonPopover
           present={new Set(rows.map((row) => row.payLineId))}
           disabled={readOnly}
@@ -377,52 +416,60 @@ function SiteWeek({
       </div>
 
       {rows.length === 0 ? (
-        <Empty className="border">
+        <Empty className="flex-1">
           <EmptyHeader>
             <EmptyTitle>Nadie está en esta obra esta semana</EmptyTitle>
             <EmptyDescription>Agrega a quien haya trabajado aquí con el botón de arriba.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
-        <AttendanceGrid
-          dates={data.dates}
-          rows={rows}
-          handAdded={handAdded}
-          pending={pending}
-          violations={violations}
-          readOnly={readOnly}
-          onSetDay={setDay}
-          onSetOvertime={setOvertime}
-        />
+        // The design system's Table wraps itself in an overflow-x container it does not let us style.
+        // That container is what scrolls, so the header can only stay put if it scrolls both ways and
+        // fills the space left — hence reaching into it here.
+        // TODO(rgf-ds): let Table take a container className, or drop the wrapper (DS-10).
+        <div className="min-h-0 flex-1 [&_[data-slot=table-container]]:h-full [&_[data-slot=table-container]]:overflow-auto">
+          <AttendanceGrid
+            dates={data.dates}
+            rows={rows}
+            handAdded={handAdded}
+            pending={pending}
+            violations={violations}
+            readOnly={readOnly}
+            onSetDay={setDay}
+            onSetOvertime={setOvertime}
+          />
+        </div>
       )}
 
       {dirty ? (
-        <div
-          role="status"
-          className="sticky bottom-4 z-20 mx-auto flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-2 shadow-lg"
-        >
-          <span className="text-sm">
-            {changes.length === 1 ? '1 cambio sin guardar' : `${changes.length} cambios sin guardar`}
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={save.isPending}
-            onClick={() => {
-              setPending(new Map());
-              setViolations(new Set());
-            }}
+        <div className="pointer-events-none absolute inset-x-0 bottom-6 z-40 flex justify-center">
+          <div
+            role="status"
+            className="pointer-events-auto flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-2 shadow-lg"
           >
-            Descartar
-          </Button>
-          <Button size="sm" disabled={save.isPending} onClick={submit}>
-            {save.isPending ? <Spinner /> : null}
-            Guardar
-            <KbdGroup className="ml-1 opacity-70">
-              <Kbd>⌘</Kbd>
-              <Kbd>S</Kbd>
-            </KbdGroup>
-          </Button>
+            <span className="text-sm">
+              {changes.length === 1 ? '1 cambio sin guardar' : `${changes.length} cambios sin guardar`}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={save.isPending}
+              onClick={() => {
+                setPending(new Map());
+                setViolations(new Set());
+              }}
+            >
+              Descartar
+            </Button>
+            <Button size="sm" disabled={save.isPending} onClick={submit}>
+              {save.isPending ? <Spinner /> : null}
+              Guardar
+              <KbdGroup className="ml-1 opacity-70">
+                <Kbd>⌘</Kbd>
+                <Kbd>S</Kbd>
+              </KbdGroup>
+            </Button>
+          </div>
         </div>
       ) : null}
     </div>

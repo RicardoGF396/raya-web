@@ -212,6 +212,24 @@ espera; lo segundo al menos lo hace imposible de olvidar.
 **Parche aquí:** cada `Select` de Raya recibe `items` y `value={x || null}`. Lo cubren
 `tests/transfer-dialog.test.tsx` y `tests/attendance-page.test.tsx`.
 
+### DS-10 · `Table` se envuelve en un contenedor que no se puede tocar
+
+**Versión:** 0.5.0
+**Qué pasa:** `Table` pinta un `<div data-slot="table-container" class="relative w-full overflow-x-auto">`
+alrededor de la `<table>`, y su `className` va a la tabla, no a ese div. Un elemento con
+`overflow-x: auto` también recorta en vertical, así que ese div se vuelve el contenedor de scroll
+y un `<th>` con `sticky top-0` se queda fijo respecto a él, que nunca hace scroll vertical: el
+encabezado se va con la página. Tampoco se le puede dar alto.
+
+**Cómo lo vimos:** al rehacer la matriz de asistencia al estilo de las tablas de Attio, con
+encabezado fijo y a todo lo ancho.
+
+**Qué debería hacer el design system:** aceptar `containerClassName` (o `containerProps`) en
+`Table`, o dejar que quien la usa ponga su propio contenedor.
+
+**Parche aquí:** `src/features/attendance/attendance-page.tsx` alcanza el contenedor con
+`[&_[data-slot=table-container]]:h-full` y `:overflow-auto`, con un `TODO(rgf-ds)`.
+
 ## Resueltos
 
 _(todavía ninguno)_

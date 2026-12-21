@@ -32,11 +32,11 @@ export function OvertimePopover({ row, pending, readOnly, addedByHand, onSetOver
           <button
             type="button"
             aria-label={`Horas extra de ${row.workerName}: ${total > 0 ? formatCents(total) : 'ninguna'}`}
-            className="flex h-10 w-full items-center justify-end px-2 text-sm outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+            className="flex h-9 w-full items-center justify-end px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
           />
         }
       >
-        {total > 0 ? formatCents(total) : <span className="text-muted-foreground">—</span>}
+        {total > 0 ? formatCents(total) : null}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72">
         <PopoverHeader>
