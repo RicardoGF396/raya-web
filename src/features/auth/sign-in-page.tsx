@@ -42,22 +42,16 @@ export function SignInPage() {
   });
 
   return (
-    <main className="flex min-h-dvh justify-center bg-white">
-      <div className="w-full max-w-102 flex flex-col justify-between gap-12 h-dvh py-8">
-        <div className="flex items-center gap-2 mx-auto">
+    <main className="min-h-dvh bg-white lg:flex">
+      <div className="flex min-h-dvh flex-1 flex-col justify-between gap-12 px-6 py-8">
+        <div className="mx-auto flex w-full max-w-120 items-center gap-2">
           <RayaMark size={32} />
-          <p className="font-semibold text-xl">Raya</p>
+          <p className="text-xl font-semibold">Raya</p>
         </div>
 
-        <div className="flex flex-col gap-12">
-          <div className="text-center text-slate-600 text-sm">
-            <h2
-              className="text-xl text-center tracking-tight font-medium text-slate-700"
-              role="heading"
-              aria-level={1}
-            >
-              Iniciar sesión
-            </h2>
+        <div className="mx-auto flex w-full max-w-120 flex-col gap-12">
+          <div className="text-center text-sm text-slate-600">
+            <h1 className="text-xl font-medium tracking-tight text-slate-700">Iniciar sesión</h1>
             <p>Completa los siguientes datos para ingresar</p>
           </div>
           <form onSubmit={onSubmit} className="grid gap-4" noValidate>
@@ -112,20 +106,24 @@ export function SignInPage() {
           </form>
         </div>
 
-        <div className="flex flex-col gap-2 justify-center items-center">
-          <p className="text-center text-sm text-slate-600 max-w-[320px]">
-            Todos la información en Raya es confidencial. Si tienes problemas para iniciar sesión,
+        <div className="mx-auto flex w-full max-w-120 flex-col items-center gap-4">
+          <p className="max-w-90 text-center text-sm text-slate-600">
+            Toda la información en Raya es confidencial. Si tienes problemas para iniciar sesión,
             contacta a tu administrador de Raya.
           </p>
-          <ul className="mt-4 flex gap-6 text-center text-sm text-gray-600">
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-center text-sm text-slate-600">
             <li>2027 Raya Software</li>
             <li>León, Guanajuato</li>
             <li>Aldama Agency</li>
           </ul>
         </div>
       </div>
-      <div className="w-full">
-        <img src="/raya-banner.jpeg" alt="Raya Banner" />
+      <div className="hidden shrink-0 p-4 lg:block lg:w-[40%] xl:w-[42%]">
+        <img
+          className="sticky top-4 h-[calc(100dvh-2rem)] w-full rounded-xl object-cover"
+          src="/raya-banner.jpeg"
+          alt=""
+        />
       </div>
     </main>
   );
