@@ -1,0 +1,50 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api-client';
+import type { ApiBody, ApiData } from '@/lib/api-types';
+
+/** Server state for the attendance matrix (sprint 3). */
+
+export type Week = NonNullable<ApiData<'/api/v1/weeks', 'get'>>;
+export type OpenWeekResult = ApiData<'/api/v1/weeks', 'post'>;
+export type AttendanceMatrix = ApiData<'/api/v1/weeks/{id}/attendance', 'get'>;
+export type MatrixRow = AttendanceMatrix['rows'][number];
+export type MatrixCell = MatrixRow['cells'][number];
+export type AttendanceChange = ApiBody<'/api/v1/weeks/{id}/attendance', 'post'>['changes'][number];
+export type SaveResult = ApiData<'/api/v1/weeks/{id}/attendance', 'post'>;
+
+/// The week starting on `monday`, or null while nobody has opened it. Reading never opens one.
+export function useWeek(monday: string) {
+  return useQuery({
+    queryKey: ['weeks', monday],
+    queryFn: () => apiFetch<Week | null>(`/weeks?date=${monday}`),
+  });
+}
+
+export function useOpenWeek() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (monday: string) => apiFetch<OpenWeekResult>('/weeks', { method: 'POST', body: { date: monday } }),
+    onSuccess: (result) => {
+      queryClient.setQueryData(['weeks', result.week.startsOn], result.week);
+      void queryClient.invalidateQueries({ queryKey: ['attendance', result.week.id] });
+    },
+  });
+}
+
+export function useAttendanceMatrix(weekId: string | undefined, siteId: string | undefined) {
+  return useQuery({
+    queryKey: ['attendance', weekId, siteId],
+    queryFn: () => apiFetch<AttendanceMatrix>(`/weeks/${weekId}/attendance?siteId=${siteId}`),
+    enabled: Boolean(weekId && siteId),
+  });
+}
+
+export function useSaveAttendance(weekId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (changes: AttendanceChange[]) =>
+      apiFetch<SaveResult>(`/weeks/${weekId}/attendance`, { method: 'POST', body: { changes } }),
+    // Every site of the week: a day saved here can grey out a cell on another site's grid.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['attendance', weekId] }),
+  });
+}

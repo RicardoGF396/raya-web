@@ -7,6 +7,7 @@ import { WorkerCardPage } from '@/features/people/worker-card-page';
 import { SitesPage } from '@/features/catalog/sites-page';
 import { SupervisorsPage } from '@/features/catalog/supervisors-page';
 import { WorkersPage } from '@/features/catalog/workers-page';
+import { AttendancePage } from '@/features/attendance/attendance-page';
 import { NotFoundPage } from './not-found-page';
 
 export const router = createBrowserRouter([
@@ -22,7 +23,7 @@ export const router = createBrowserRouter([
           { path: 'obras', element: <SitesPage /> },
           { path: 'residentes', element: <SupervisorsPage /> },
           { path: 'trabajadores', element: <WorkersPage /> },
-          { path: 'asistencia', element: <PlaceholderPage title="Asistencia" /> },
+          { path: 'asistencia', element: <AttendancePage /> },
           { path: 'gastos', element: <PlaceholderPage title="Gastos" /> },
           { path: 'resumen', element: <PlaceholderPage title="Resumen" /> },
           { path: 'semanas', element: <PlaceholderPage title="Semanas" /> },

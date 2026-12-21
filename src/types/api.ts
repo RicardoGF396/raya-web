@@ -4,6 +4,307 @@
  */
 
 export interface paths {
+    "/api/v1/weeks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * La semana de una fecha, si ya está abierta
+         * @description Sprint 3. Leer nunca abre una semana: devuelve null si todavía no existe (BR-01).
+         */
+        get: {
+            parameters: {
+                query: {
+                    date: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description La semana, o null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                startsOn: string;
+                                endsOn: string;
+                                cutoffAt: string;
+                                /** @enum {string} */
+                                status: "open" | "closed";
+                                pastCutoff: boolean;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Fecha inválida */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Abrir la semana de una fecha
+         * @description Sprint 3. Si ya existe, la devuelve sin tocarla. Al crearla, en las obras que siguen en papel escribe lunes a viernes en 1, sábado en 0.5 y domingo en 0 (BR-01, BR-20), en la obra donde estuvo cada línea de pago ese día (BR-05). El corte queda el viernes a las 12:00 del centro de México (BR-07).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        date: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description La semana, y si se acaba de crear */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                created: boolean;
+                                defaultDays: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Fecha inválida */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{id}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * La matriz de asistencia de una obra
+         * @description Sprint 3. Personas × días con extras, días y total en esa obra. Los días que la persona pasó en otra obra llegan en `elsewhere` para mostrarlos en gris (BR-05).
+         */
+        get: {
+            parameters: {
+                query: {
+                    siteId: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description La matriz */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                site: {
+                                    id: string;
+                                    name: string;
+                                    signatureCapture: boolean;
+                                };
+                                dates: string[];
+                                rows: {
+                                    payLineId: string;
+                                    workerId: string;
+                                    workerName: string;
+                                    alias: string | null;
+                                    position: string;
+                                    active: boolean;
+                                    weeklyWageCents: number | null;
+                                    cells: {
+                                        date: string;
+                                        value: number | null;
+                                        overtimeCents: number;
+                                        /** @enum {string|null} */
+                                        source: "signature" | "manual" | "paper" | null;
+                                        late: boolean;
+                                        assignedHere: boolean;
+                                        elsewhere: {
+                                            siteId: string;
+                                            siteName: string;
+                                            value: number;
+                                        }[];
+                                    }[];
+                                    days: number;
+                                    overtimeCents: number;
+                                    payCents: number | null;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana o la obra */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Guardar cambios de la matriz por lote
+         * @description Sprint 3. Todo el lote se guarda o nada. Nadie suma más de un día entre dos obras en el mismo día y puesto (BR-03). Una semana cerrada no se edita (BR-09). Lo que llega después del corte queda marcado como tardío (BR-07).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        changes: {
+                            /** Format: uuid */
+                            payLineId: string;
+                            date: string;
+                            /** Format: uuid */
+                            siteId: string;
+                            value: 1 | 0.5 | 0;
+                            overtimeCents?: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Cuántos cambios se guardaron */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                saved: number;
+                                unchanged: number;
+                                late: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana, la obra o la línea de pago */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description BR-03, semana cerrada o datos inválidos */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
