@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { CalendarDays, ClipboardList, Link2, Receipt, Search, FileText, LogOut } from 'lucide-react';
+import { CalendarDays, ClipboardList, Link2, Receipt, Search, FileText, LogOut, Library } from 'lucide-react';
 import {
   Button,
   Separator,
@@ -27,6 +27,7 @@ const NAV_ITEMS = [
   { to: '/resumen', labelKey: 'nav.summary', icon: FileText },
   { to: '/semanas', labelKey: 'nav.weeks', icon: CalendarDays },
   { to: '/links', labelKey: 'nav.links', icon: Link2 },
+  { to: '/catalogos', labelKey: 'nav.catalog', icon: Library },
 ] as const;
 
 export function AppShell() {

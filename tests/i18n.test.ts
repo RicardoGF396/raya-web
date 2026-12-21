@@ -18,6 +18,7 @@ describe('i18n', () => {
       'summary',
       'weeks',
       'links',
+      'catalog',
     ]);
   });
 });
