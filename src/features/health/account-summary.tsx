@@ -1,4 +1,4 @@
-import { AtSign, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { At, ShieldCheck, ShieldWarning } from '@phosphor-icons/react';
 import { Spinner } from 'rgf-ds';
 import { useHealth } from './use-health';
 
@@ -22,7 +22,7 @@ export function AccountSummary({ fallbackEmail }: AccountSummaryProps) {
   return (
     <div className="flex flex-col gap-0.5 px-1.5 py-1">
       <div className="flex items-center gap-2 rounded-md px-1.5 py-1">
-        <AtSign aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        <At aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="truncate text-[0.8rem]" title={email}>
           {email ?? 'Sin identificar'}
         </span>
@@ -42,7 +42,7 @@ export function AccountSummary({ fallbackEmail }: AccountSummaryProps) {
           </>
         ) : (
           <>
-            <ShieldAlert aria-hidden className="size-3.5 shrink-0 text-destructive" />
+            <ShieldWarning aria-hidden className="size-3.5 shrink-0 text-destructive" />
             <span className="text-[0.8rem] text-destructive">La API no responde</span>
             <span aria-hidden className="ml-auto size-1.5 rounded-full bg-destructive" />
           </>

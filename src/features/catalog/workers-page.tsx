@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { MagnifyingGlass, Plus } from '@phosphor-icons/react';
 import { Button, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Kbd } from 'rgf-ds';
 import { NewWorkerDialog } from './catalog-dialogs';
 import { CatalogPageShell } from './catalog-shell';
@@ -25,7 +25,7 @@ export function WorkersPage() {
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <Search aria-hidden />
+            <MagnifyingGlass aria-hidden />
           </EmptyMedia>
           <EmptyTitle>Busca a quien necesites</EmptyTitle>
           <EmptyDescription>

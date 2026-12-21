@@ -1,19 +1,19 @@
-import type { LucideIcon } from 'lucide-react';
+import type { Icon } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 
 interface RecordIconProps {
-  icon: LucideIcon;
+  icon: Icon;
   className?: string;
 }
 
 /**
  * The flat brand tile for a record entry: solid colour, filled glyph, nothing else.
  *
- * Lucide draws outlines, so the glyph is filled with the tile's foreground and stroked with the
- * tile's own colour. The stroke is what keeps a filled icon readable — without it a building is a
- * blob, because its windows are interior lines that vanish the moment the shape is solid.
+ * `weight="fill"` is Phosphor's own filled cut, drawn as a filled shape with its counters kept —
+ * a building keeps its windows. Filling an outline icon instead turns it into a blob, which is
+ * what the earlier version had to work around by stroking it back.
  */
-export function RecordIcon({ icon: Icon, className }: RecordIconProps) {
+export function RecordIcon({ icon: Glyph, className }: RecordIconProps) {
   return (
     <span
       aria-hidden
@@ -22,7 +22,7 @@ export function RecordIcon({ icon: Icon, className }: RecordIconProps) {
         className,
       )}
     >
-      <Icon className="size-3 fill-current stroke-primary" strokeWidth={1.75} />
+      <Glyph className="size-3" weight="fill" />
     </span>
   );
 }

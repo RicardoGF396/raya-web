@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ArrowLeft, ArrowRightLeft, BadgeDollarSign, FileCheck2, FileX2 } from 'lucide-react';
+import { ArrowLeft, ArrowsLeftRight, CurrencyDollar, FileText, FileX } from '@phosphor-icons/react';
 import {
   Badge,
   Button,
@@ -55,7 +55,7 @@ export function WorkerCardPage() {
         {worker.alias ? <Badge variant="outline">{worker.alias}</Badge> : null}
         {!worker.active ? <Badge variant="secondary">Dado de baja</Badge> : null}
         <Badge variant={worker.contractReceived ? 'default' : 'secondary'} className="gap-1">
-          {worker.contractReceived ? <FileCheck2 aria-hidden /> : <FileX2 aria-hidden />}
+          {worker.contractReceived ? <FileText aria-hidden /> : <FileX aria-hidden />}
           {worker.contractReceived ? 'Contrato recibido' : 'Falta el contrato'}
         </Badge>
       </header>
@@ -84,9 +84,9 @@ function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine
         </CardDescription>
         <div className="flex flex-wrap items-center gap-2 pt-2">
           <Button size="sm" variant="outline" onClick={() => setMoving(true)}>
-            <ArrowRightLeft aria-hidden />Mover de obra</Button>
+            <ArrowsLeftRight aria-hidden />Mover de obra</Button>
           <Button size="sm" variant="outline" onClick={() => setChangingWage(true)}>
-            <BadgeDollarSign aria-hidden />Cambiar sueldo</Button>
+            <CurrencyDollar aria-hidden />Cambiar sueldo</Button>
         </div>
       </CardHeader>
 

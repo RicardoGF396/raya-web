@@ -174,6 +174,25 @@ overlay.
 **Parche aquí:** una regla sobre `[data-slot='dialog-overlay']` en `src/styles.css`, derivada de
 `--background`, así que sigue al tema en vez de quedarse blanca en modo oscuro.
 
+### DS-08 · Los iconos del design system son de otra familia
+
+**Versión:** 0.5.0
+**Qué pasa:** `rgf-ds` lleva 20 iconos dibujados a mano en `dist/icons` — chevrons, check, lupa,
+filtro — con la geometría de Lucide: lienzo de 24, trazo de 2, extremos redondeados. La librería
+de Raya es [Phosphor](https://phosphoricons.com), que usa lienzo de 256 y otro grosor. Los dos
+juegos acaban en la misma fila: el chevron del `Select` lo pone el design system y el icono de al
+lado lo pone el producto, y la diferencia de trazo se nota aunque nadie sepa nombrarla.
+
+**Cómo lo vimos:** al pasar el proyecto a Phosphor. Los iconos internos del design system no se
+pueden cambiar desde fuera.
+
+**Qué debería hacer el design system:** adoptar Phosphor para esos 20, o exponerlos como props
+para que el producto pase los suyos. Lo primero es más simple y evita que cada producto tenga que
+acordarse.
+
+**Aquí no hay parche:** son internos de los componentes. Convive, pero conviene mirarlo de cerca
+en los `Select`, la tabla y el buscador, que es donde los dos juegos se tocan.
+
 ## Resueltos
 
 _(todavía ninguno)_

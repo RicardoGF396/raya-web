@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from 'rgf-ds';
 import type { InputSize } from './input';
 import { cn } from '@/lib/cn';
@@ -33,7 +33,7 @@ type PasswordInputProps = Omit<ComponentProps<'input'>, 'type' | 'size'> & {
 
 export function PasswordInput({ size = 'default', className, ...props }: PasswordInputProps) {
   const [revealed, setRevealed] = useState(false);
-  const Icon = revealed ? EyeOff : Eye;
+  const Icon = revealed ? EyeSlash : Eye;
 
   return (
     <InputGroup className={cn(GROUP_SIZES[size], className) || undefined}>

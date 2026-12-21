@@ -1,19 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import {
-  CalendarDays,
-  ChevronDown,
-  ClipboardList,
-  FileText,
-  Building2,
-  ChevronRight,
-  HardHat,
-  Users,
-  Link2,
-  LogOut,
-  Receipt,
-  Search,
-} from 'lucide-react';
+import { Buildings, CalendarDots, CaretDown, CaretRight, ClipboardText, FileText, HardHat, LinkSimple, MagnifyingGlass, Receipt, SignOut, Users } from '@phosphor-icons/react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,18 +16,18 @@ import { SearchPalette } from '@/features/people/search-palette';
 import { RecordIcon } from '@/components/record-icon';
 
 const PRIMARY = [
-  { to: '/asistencia', label: 'Asistencia', icon: ClipboardList },
+  { to: '/asistencia', label: 'Asistencia', icon: ClipboardText },
   { to: '/gastos', label: 'Gastos', icon: Receipt },
   { to: '/resumen', label: 'Resumen', icon: FileText },
 ] as const;
 
 const ADMIN = [
-  { to: '/semanas', label: 'Semanas', icon: CalendarDays },
-  { to: '/links', label: 'Links', icon: Link2 },
+  { to: '/semanas', label: 'Semanas', icon: CalendarDots },
+  { to: '/links', label: 'Links', icon: LinkSimple },
 ] as const;
 
 const RECORDS = [
-  { to: '/obras', label: 'Obras', icon: Building2 },
+  { to: '/obras', label: 'Obras', icon: Buildings },
   { to: '/residentes', label: 'Residentes', icon: HardHat },
   { to: '/trabajadores', label: 'Trabajadores', icon: Users },
 ] as const;
@@ -63,7 +50,7 @@ function SectionHeader({
       aria-expanded={open}
       className="group mt-5 mb-1 flex items-center gap-1 px-3 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
     >
-      <ChevronRight
+      <CaretRight
         aria-hidden
         className={[
           'size-3 shrink-0 transition-transform duration-150',
@@ -166,13 +153,13 @@ export function AppShell() {
           >
             <RayaMark size={20} variant="raised" />
             <span className="truncate text-[0.85rem] font-medium">Raya</span>
-            <ChevronDown aria-hidden className="ml-auto size-3.5 text-muted-foreground" />
+            <CaretDown aria-hidden className="ml-auto size-3.5 text-muted-foreground" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-64">
             <AccountSummary fallbackEmail={session?.user.email} />
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => void handleSignOut()}>
-              <LogOut aria-hidden />
+              <SignOut aria-hidden />
               Salir
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -184,7 +171,7 @@ export function AppShell() {
             onClick={() => setSearchOpen(true)}
             className="flex h-8 w-full items-center gap-2 rounded-lg border border-input bg-field px-2 text-[0.8rem] text-muted-foreground shadow-xs transition-colors hover:text-foreground"
           >
-            <Search aria-hidden className="size-4 shrink-0" />
+            <MagnifyingGlass aria-hidden className="size-4 shrink-0" />
             <span>Buscar</span>
             <Kbd className="ml-auto">⌘K</Kbd>
           </button>

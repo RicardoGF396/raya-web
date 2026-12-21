@@ -29,6 +29,9 @@ npm run api:types    # regenerate src/types/api.ts from ../raya-api/openapi.json
   moving, put it in `src/components/`, leave a `// TODO(rgf-ds):` with what the design system should
   do instead, and open an issue there.
 - `rgf-ds` is built on Base UI: composition uses the `render` prop, not `asChild`.
+- Icons come from [Phosphor](https://phosphoricons.com) (`@phosphor-icons/react`). Never mix icon
+  sets: a second set shows up as a different stroke weight and corner radius sitting in the same
+  row. `weight="fill"` is the filled cut — do not fill an outline icon by hand.
 - Tokens come from the design system (`rgf-ds/theme.css`). Brand overrides, if any, go in
   `src/styles.css` — never hard-coded colours in components.
 - User-facing strings are Spanish and are written in place, where they are used. The system is
