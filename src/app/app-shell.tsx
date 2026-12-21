@@ -22,17 +22,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { HealthBadge } from '@/features/health/health-badge';
 import { RayaMark } from '@/components/raya-mark';
 
-/**
- * Raya's own shell, not the design system's `Sidebar`.
- *
- * The design system's layout is a general-purpose one: it reads as a template, and Raya is a tool
- * somebody opens every Monday to pay people. The chrome here is deliberately quiet and dense —
- * small type, one accent, no card borders around the navigation — so the week's numbers are the
- * only thing on the screen with any weight.
- */
-
 const PRIMARY = [
-  { to: '/buscar', label: 'Buscar', icon: Search },
   { to: '/asistencia', label: 'Asistencia', icon: ClipboardList },
   { to: '/gastos', label: 'Gastos', icon: Receipt },
   { to: '/resumen', label: 'Resumen', icon: FileText },
@@ -52,10 +42,10 @@ function NavItem({ to, label, icon: Icon }: (typeof ALL)[number]) {
       to={to}
       className={({ isActive }) =>
         [
-          'flex h-7 items-center gap-2 rounded-md px-2 text-[0.8rem] transition-colors',
+          'flex h-8.5 items-center gap-2 rounded-md px-2 text-[0.95rem] transition-colors',
           isActive
-            ? 'bg-accent font-medium text-accent-foreground'
-            : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+            ? 'bg-[#F1F1F1] font-medium text-slate-900'
+            : 'text-slate-900 hover:bg-accent/60 hover:text-foreground',
         ].join(' ')
       }
     >
@@ -110,7 +100,7 @@ export function AppShell() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
             {session?.user.email ? (
-              <div className="truncate px-2 py-1.5 text-xs text-muted-foreground">
+              <div className="truncate px-2 py-1.5 text-sm text-slate-700">
                 {session.user.email}
               </div>
             ) : null}
@@ -121,7 +111,7 @@ export function AppShell() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <div className="px-2 pb-2">
+        <div className="px-2 pb-2 mb-2">
           <button
             type="button"
             onClick={() => void navigate('/buscar')}

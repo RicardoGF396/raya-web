@@ -28,7 +28,10 @@ export type InputSize = keyof typeof SIZES;
 type InputProps = Omit<ComponentProps<'input'>, 'size'> & { size?: InputSize };
 
 export function Input({ size = 'default', className, ...props }: InputProps) {
-  // The design system merges with tailwind-merge, so the height here wins over its own `h-8`.
+  // The design system's `cn` is not tailwind-merge: it ships its own `mergeClasses`, which walks
+  // the classes right to left and keeps the last one of each conflict group. Same outcome here —
+  // this height wins over its `h-8` — but the conflict table is theirs, so a utility they have not
+  // grouped would survive twice and let source order decide.
   const classes = [SIZES[size], className].filter(Boolean).join(' ');
   return <DesignSystemInput className={classes || undefined} {...props} />;
 }

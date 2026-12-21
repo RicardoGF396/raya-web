@@ -16,7 +16,7 @@ export const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <Navigate to="/buscar" replace /> },
+          { index: true, element: <Navigate to="/asistencia" replace /> },
           { path: 'buscar', element: <SearchPage /> },
           { path: 'personas/:id', element: <WorkerCardPage /> },
           { path: 'catalogos', element: <CatalogPage /> },
