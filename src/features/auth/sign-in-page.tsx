@@ -54,7 +54,7 @@ export function SignInPage() {
             <h1 className="text-xl font-medium tracking-tight text-slate-700">Iniciar sesión</h1>
             <p>Completa los siguientes datos para ingresar</p>
           </div>
-          <form onSubmit={onSubmit} className="grid gap-4" noValidate>
+          <form onSubmit={onSubmit} className="grid gap-4 w-full max-w-100 mx-auto" noValidate>
             <div className="grid gap-2">
               <Label htmlFor="email">Correo</Label>
               <Input

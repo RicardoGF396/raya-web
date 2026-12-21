@@ -93,8 +93,8 @@ export function AppShell() {
   )[0];
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
-      <aside className="hidden w-[15.5rem] shrink-0 flex-col border-r border-border bg-muted/40 md:flex">
+    <div className="flex h-dvh overflow-hidden bg-white">
+      <aside className="hidden w-[18rem] shrink-0 flex-col bg-[#FBFBFB] border border-r border-[#EEEFF1] md:flex">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={

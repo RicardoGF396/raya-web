@@ -139,6 +139,24 @@ las piezas (`InputGroupAddon align="inline-end"` + `InputGroupButton`).
 
 **Parche aquí:** `src/components/password-input.tsx`.
 
+### DS-06 · El acento "azul" no pasa AA en modo oscuro
+
+**Versión:** 0.5.0
+**Qué pasa:** `:root[data-accent="azul"]` usa `oklch(0.546 0.2 262)` en claro y lo **aclara** a
+`oklch(0.62 0.19 260)` en oscuro, con `--primary-foreground` en blanco las dos veces. Aclarar el
+fondo manteniendo el texto blanco baja el contraste: 4.4:1 en claro, pero **3.76:1 en oscuro**, por
+debajo del 4.5:1 que pide WCAG AA para texto normal. El texto de todo botón primario queda flojo en
+oscuro. Los presets `violeta` y `rojo` siguen el mismo patrón y conviene medirlos también.
+
+**Cómo lo vimos:** al fijar el azul de Raya, calculando la pareja clara/oscura antes de escribirla.
+
+**Qué debería hacer el design system:** o no aclarar el primario en oscuro, o aclararlo y pasar
+`--primary-foreground` a un tono oscuro. Aclarar y dejar el texto blanco es lo único que no
+funciona.
+
+**Aquí no aplica:** Raya usa el mismo `oklch(0.57 0.21 261.4)` en los dos modos, 4.64:1 en ambos.
+El anillo de foco sí se aclara en oscuro, porque se mide contra el fondo y no contra el texto.
+
 ## Resueltos
 
 _(todavía ninguno)_

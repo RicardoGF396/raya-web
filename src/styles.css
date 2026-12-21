@@ -50,3 +50,29 @@ body,
   -webkit-text-fill-color: var(--foreground);
   caret-color: var(--foreground);
 }
+
+/* ── El azul de Raya ──────────────────────────────────────────────────────────
+   #266DF0. Va aquí y no en los componentes: los botones, el foco y los enlaces
+   lo toman del token, así que cambiarlo una vez los cambia todos.
+
+   Se escribe también sobre `[data-accent]` porque los presets del design system
+   usan esa forma, y si algún día se activa el provider de acento, ganarían por
+   especificidad y se llevarían la marca por delante.
+
+   En oscuro va el MISMO azul, no uno más claro. El preset "azul" del design
+   system sube a L 0.62 en oscuro, lo que deja el texto blanco del botón en
+   3.76:1 y no pasa AA. A L 0.570 son 4.64:1 en los dos modos. El anillo de foco
+   sí se aclara en oscuro: se mide contra el fondo, no contra el texto. */
+:root,
+:root[data-accent] {
+  --primary: oklch(0.57 0.21 261.4);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.57 0.21 261.4);
+}
+
+.dark,
+.dark[data-accent] {
+  --primary: oklch(0.57 0.21 261.4);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.65 0.19 261.4);
+}
