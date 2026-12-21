@@ -37,8 +37,18 @@ const shortDate = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-di
 const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
 const time = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * A date without a time ("2026-12-21") is a calendar day, not an instant. `new Date()` would read it
+ * as midnight UTC, which in Mexico is still the evening before — so the 21st would show as the 20th.
+ * It is built at local midnight instead. Full timestamps are instants and are read as they are.
+ */
 function toDate(value: Date | string): Date {
-  return value instanceof Date ? value : new Date(value);
+  if (value instanceof Date) return value;
+  const day = DATE_ONLY.exec(value);
+  if (day) return new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]));
+  return new Date(value);
 }
 
 export function formatDate(value: Date | string): string {
