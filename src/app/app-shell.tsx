@@ -75,26 +75,7 @@ function SectionHeader({
   );
 }
 
-function RecordItem({ to, label, icon }: (typeof RECORDS)[number]) {
-  return (
-    <NavLink
-      to={to}
-      className={({ isActive }) =>
-        [
-          'flex h-7.5 items-center gap-2 rounded-md px-2 text-[0.95rem] transition-colors',
-          isActive
-            ? 'bg-[#F1F1F1] font-medium text-slate-900'
-            : 'text-slate-900 hover:bg-accent/60',
-        ].join(' ')
-      }
-    >
-      <RecordIcon icon={icon} />
-      <span className="truncate">{label}</span>
-    </NavLink>
-  );
-}
-
-function NavItem({ to, label, icon: Icon }: (typeof ALL)[number]) {
+function NavItem({ to, label, icon: Icon, tile = false }: (typeof ALL)[number] & { tile?: boolean }) {
   return (
     <NavLink
       to={to}
@@ -107,18 +88,25 @@ function NavItem({ to, label, icon: Icon }: (typeof ALL)[number]) {
         ].join(' ')
       }
     >
-      {({ isActive }) => (
-        <>
-          <Icon
-            aria-hidden
-            className={[
-              'size-4 shrink-0 transition-colors',
-              isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
-            ].join(' ')}
-          />
-          <span className="truncate">{label}</span>
-        </>
-      )}
+      {({ isActive }) =>
+        tile ? (
+          <>
+            <RecordIcon icon={Icon} />
+            <span className="truncate">{label}</span>
+          </>
+        ) : (
+          <>
+            <Icon
+              aria-hidden
+              className={[
+                'size-4 shrink-0 transition-colors',
+                isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
+              ].join(' ')}
+            />
+            <span className="truncate">{label}</span>
+          </>
+        )
+      }
     </NavLink>
   );
 }
@@ -129,7 +117,6 @@ export function AppShell() {
   const { pathname } = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(true);
-  const [adminOpen, setAdminOpen] = useState(true);
 
   const handleSignOut = async () => {
     await signOut();
@@ -217,23 +204,19 @@ export function AppShell() {
         {recordsOpen ? (
           <nav className="flex flex-col gap-0.5 px-2" aria-label="Registros">
             {RECORDS.map((item) => (
-              <RecordItem key={item.to} {...item} />
+              <NavItem key={item.to} {...item} tile />
             ))}
           </nav>
         ) : null}
 
-        <SectionHeader
-          label="Administración"
-          open={adminOpen}
-          onToggle={() => setAdminOpen((isOpen) => !isOpen)}
-        />
-        {adminOpen ? (
+        <div className="mt-5 mb-1 px-3 text-[0.7rem] font-medium text-muted-foreground">
+          Administración
+        </div>
         <nav className="flex flex-col gap-0.5 px-2" aria-label="Administración">
           {ADMIN.map((item) => (
             <NavItem key={item.to} {...item} />
           ))}
         </nav>
-        ) : null}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

@@ -1,5 +1,16 @@
-import { RAISED_TILE } from './record-icon';
 import { cn } from '@/lib/cn';
+
+/**
+ * Three things at once make a small tile sit on the surface: a top-down gradient for the light, a
+ * hairline on the inside edge where that light catches, and a close shadow underneath. All three
+ * tuned small — heavier and it turns to mud.
+ */
+const RAISED_TILE = cn(
+  'relative isolate inline-grid shrink-0 place-items-center bg-primary text-primary-foreground',
+  'shadow-[0_1px_1.5px_oklch(0.2_0.05_262/0.35),0_1px_4px_oklch(0.2_0.05_262/0.18)]',
+  'ring-1 ring-inset ring-white/25',
+  'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/30 before:via-white/5 before:to-black/10',
+);
 
 /// The two slots on their own, for when the square around them is a styled box rather than a path.
 const SLOTS =

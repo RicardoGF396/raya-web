@@ -45,7 +45,7 @@ export function SignInPage() {
     <main className="min-h-dvh bg-white lg:flex">
       <div className="flex min-h-dvh flex-1 flex-col justify-between gap-12 px-6 py-8">
         <div className="mx-auto flex w-full max-w-120 items-center gap-2">
-          <RayaMark size={32} />
+          <RayaMark size={32} variant="raised" />
           <p className="text-xl font-semibold">Raya</p>
         </div>
 
