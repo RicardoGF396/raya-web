@@ -2,6 +2,7 @@ import { useState, type ComponentProps } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from 'rgf-ds';
 import type { InputSize } from './input';
+import { cn } from '@/lib/cn';
 
 /**
  * TODO(rgf-ds): DS-05. The design system has no password field, so every product that asks for one
@@ -35,10 +36,10 @@ export function PasswordInput({ size = 'default', className, ...props }: Passwor
   const Icon = revealed ? EyeOff : Eye;
 
   return (
-    <InputGroup className={[GROUP_SIZES[size], className].filter(Boolean).join(' ') || undefined}>
+    <InputGroup className={cn(GROUP_SIZES[size], className) || undefined}>
       <InputGroupInput
         type={revealed ? 'text' : 'password'}
-        className={CONTROL_SIZES[size] || undefined}
+        className={cn(CONTROL_SIZES[size]) || undefined}
         {...props}
       />
       <InputGroupAddon align="inline-end">
