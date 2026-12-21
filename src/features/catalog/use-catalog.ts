@@ -66,6 +66,8 @@ export interface CreateSiteInput {
   name: string;
   address?: string | null;
   supervisorId?: string | null;
+  /// Sprint 3B: the site records attendance with signatures on a phone.
+  signatureCapture?: boolean;
 }
 
 export function useCreateSite() {

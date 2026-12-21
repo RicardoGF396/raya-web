@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Briefcase, Clock, CurrencyDollar, Hash } from '@phosphor-icons/react';
+import { Briefcase, Clock, CurrencyDollar, Hash, Signature, SignIn } from '@phosphor-icons/react';
 import {
   Table,
   TableBody,
@@ -30,6 +30,7 @@ import {
   type PendingDay,
 } from './matrix-model';
 import { OvertimePopover } from './overtime-popover';
+import { PunchDetails } from './punch-details';
 import type { MatrixCell, MatrixRow } from './use-attendance';
 
 interface AttendanceGridProps {
@@ -201,6 +202,7 @@ export function AttendanceGrid({
                 const greyed = !editable && value === null;
                 const focused = cursor.row === rowIndex && cursor.day === dayIndex;
                 const absence = editable && value === 0 && defaultDayValue(dayIndex) > 0;
+                const signed = cell.punchIn !== null || cell.punchOut !== null;
                 const label =
                   `${row.workerName}, ${WEEKDAY_LABELS[dayIndex]} ${dayNumber(cell.date)}: ` +
                   (value !== null
@@ -208,7 +210,9 @@ export function AttendanceGrid({
                     : greyed && elsewhere > 0
                       ? `en ${cell.elsewhere.map((other) => other.siteName).join(' y ')}`
                       : 'sin registro') +
-                  (edit ? ', sin guardar' : '');
+                  (edit ? ', sin guardar' : '') +
+                  (signed ? (cell.punchOut ? ', con firmas' : ', entrada sin salida') : '') +
+                  (cell.conflict ? ', en conflicto con otra obra' : '');
 
                 const button = (
                   <button
@@ -232,6 +236,8 @@ export function AttendanceGrid({
                       absence && 'bg-destructive/10 font-medium text-destructive',
                       editable && !absence && isException(value, dayIndex) && 'bg-warning/15 font-medium',
                       violations.has(key) && 'ring-2 ring-inset ring-destructive',
+                      // Sprint 3B: signed in and out, but the day did not fit (BR-03). Normis decides.
+                      cell.conflict && !violations.has(key) && 'ring-2 ring-inset ring-warning',
                     )}
                   >
                     {value !== null ? formatDayValue(value) : greyed && elsewhere > 0 ? formatDayValue(elsewhere) : ''}
@@ -239,11 +245,23 @@ export function AttendanceGrid({
                     {cell.late ? (
                       <span aria-hidden className="absolute bottom-1 left-1 size-1.5 rounded-full bg-warning" />
                     ) : null}
+                    {signed ? (
+                      // In and out: signed. Only in: still pending its exit (BR-18).
+                      cell.punchOut ? (
+                        <Signature aria-hidden className="absolute right-0.5 bottom-0.5 size-3 text-muted-foreground" />
+                      ) : (
+                        <SignIn aria-hidden weight="bold" className="absolute right-0.5 bottom-0.5 size-3 text-warning" />
+                      )
+                    ) : null}
+                    {cell.addedOnSite ? (
+                      <span aria-hidden className="absolute top-1 left-1 size-1.5 rounded-full bg-primary/60" />
+                    ) : null}
                   </button>
                 );
 
-                const hint =
-                  greyed && elsewhere > 0
+                const hint: ReactNode = signed ? (
+                  <PunchDetails cell={cell} />
+                ) : greyed && elsewhere > 0
                     ? cell.elsewhere.map((other) => `En ${other.siteName}: ${formatDayValue(other.value)}`).join(' · ')
                     : cell.late
                       ? 'Se capturó después del corte'

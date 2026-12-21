@@ -82,3 +82,21 @@ export function formatWeekRange(mondayValue: Date | string): string {
   const fromMonth = new Intl.DateTimeFormat(LOCALE, { month: 'long' }).format(monday);
   return `Semana del ${monday.getDate()} de ${fromMonth} al ${sunday.getDate()} de ${monthYear}`;
 }
+
+const clock = new Intl.DateTimeFormat(LOCALE, {
+  hour: 'numeric',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'America/Mexico_City',
+});
+
+/**
+ * The time of a signature, "8:05" — always on the site's clock, central Mexico. A phone set to
+ * another zone, or Normis travelling, must still read the hour the person signed on site.
+ */
+export function formatClock(instant: Date | string): string {
+  const parts = clock.formatToParts(typeof instant === 'string' ? new Date(instant) : instant);
+  const part = (type: string) => parts.find((candidate) => candidate.type === type)?.value ?? '';
+  // es-MX pads the 24-hour clock ("08:05"); the site reads it as "8:05".
+  return `${Number(part('hour'))}:${part('minute')}`;
+}

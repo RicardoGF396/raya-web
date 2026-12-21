@@ -29,6 +29,13 @@ export function SitesPage() {
       sort: (site) => site.supervisor?.name ?? '',
     },
     {
+      key: 'captura',
+      label: 'Captura',
+      // Sprint 3B: paper sites get the default days; phone sites fill from signatures.
+      cell: (site) => (site.signatureCapture ? 'Celular con firma' : 'Papel'),
+      sort: (site) => (site.signatureCapture ? 1 : 0),
+    },
+    {
       key: 'estado',
       label: 'Estado',
       cell: (site) => (
@@ -74,12 +81,20 @@ export function SitesPage() {
           isRowCancelled={(site) => !site.active}
           entityPlural="obras"
           rowActions={(site) => (
-            <DropdownMenuItem
-              disabled={updateSite.isPending}
-              onClick={() => updateSite.mutate({ id: site.id, active: !site.active })}
-            >
-              {site.active ? 'Dar de baja' : 'Reactivar'}
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuItem
+                disabled={updateSite.isPending || !site.active}
+                onClick={() => updateSite.mutate({ id: site.id, signatureCapture: !site.signatureCapture })}
+              >
+                {site.signatureCapture ? 'Volver a captura en papel' : 'Activar captura en celular'}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={updateSite.isPending}
+                onClick={() => updateSite.mutate({ id: site.id, active: !site.active })}
+              >
+                {site.active ? 'Dar de baja' : 'Reactivar'}
+              </DropdownMenuItem>
+            </>
           )}
         />
       )}

@@ -23,6 +23,10 @@ const cell = (date: string, value: number | null, extra: Partial<MatrixCell> = {
   late: false,
   assignedHere: true,
   elsewhere: [],
+  punchIn: null,
+  punchOut: null,
+  addedOnSite: false,
+  conflict: false,
   ...extra,
 });
 

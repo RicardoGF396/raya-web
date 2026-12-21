@@ -230,6 +230,23 @@ encabezado fijo y a todo lo ancho.
 **Parche aquí:** `src/features/attendance/attendance-page.tsx` alcanza el contenedor con
 `[&_[data-slot=table-container]]:h-full` y `:overflow-auto`, con un `TODO(rgf-ds)`.
 
+### DS-11 · `SheetContent` no deja cambiar su alto con `className`
+
+**Versión:** 0.5.0
+**Qué pasa:** con `side="bottom"` (y `top`), `SheetContent` pone `data-[side=bottom]:h-auto`. Un
+`h-dvh` en `className` pierde, porque el selector con atributo es más específico, y
+tailwind-merge no lo quita porque las dos clases llevan variantes distintas. El panel se queda del
+alto de su contenido.
+
+**Cómo lo vimos:** el panel de firma del sprint 3B tenía que ocupar toda la pantalla del celular
+y salía de unos 240 px de alto, con el área para firmar casi inutilizable.
+
+**Qué debería hacer el design system:** dejar el alto fuera de las clases por lado, o aceptar una
+prop `size` (`auto`, `half`, `full`), para que `className` pueda decidirlo.
+
+**Parche aquí:** `src/features/check-in/sign-sheet.tsx` y `add-person-sheet.tsx` dan el alto con el
+mismo prefijo (`data-[side=bottom]:h-dvh`), con un `TODO(rgf-ds)`.
+
 ## Resueltos
 
 _(todavía ninguno)_

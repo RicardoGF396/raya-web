@@ -29,6 +29,10 @@ const cells = (values: Array<number | null>, overrides: Record<number, object> =
     late: false,
     assignedHere: true,
     elsewhere: [],
+    punchIn: null,
+    punchOut: null,
+    addedOnSite: false,
+    conflict: false,
     ...overrides[index],
   }));
 

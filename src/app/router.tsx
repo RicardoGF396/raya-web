@@ -8,6 +8,8 @@ import { SitesPage } from '@/features/catalog/sites-page';
 import { SupervisorsPage } from '@/features/catalog/supervisors-page';
 import { WorkersPage } from '@/features/catalog/workers-page';
 import { AttendancePage } from '@/features/attendance/attendance-page';
+import { CheckInPage } from '@/features/check-in/check-in-page';
+import { LinksPage } from '@/features/links/links-page';
 import { NotFoundPage } from './not-found-page';
 
 export const router = createBrowserRouter([
@@ -27,11 +29,12 @@ export const router = createBrowserRouter([
           { path: 'gastos', element: <PlaceholderPage title="Gastos" /> },
           { path: 'resumen', element: <PlaceholderPage title="Resumen" /> },
           { path: 'semanas', element: <PlaceholderPage title="Semanas" /> },
-          { path: 'links', element: <PlaceholderPage title="Links" /> },
+          { path: 'links', element: <LinksPage /> },
         ],
       },
     ],
   },
   // Sprint 3B: on-site capture, opened from a link with no password.
+  { path: '/c/:token', element: <CheckInPage /> },
   { path: '*', element: <NotFoundPage /> },
 ]);
