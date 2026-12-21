@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Navigate, useLocation } from 'react-router';
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } from 'rgf-ds';
+import { Link, Navigate, useLocation } from 'react-router';
+import { Button, Label } from 'rgf-ds';
 import { useAuth } from './auth-context';
-import { t } from '@/i18n';
+import { RayaMark } from '@/components/raya-mark';
+import { Input } from '@/components/input';
+import { PasswordInput } from '@/components/password-input';
 
 const signInSchema = z.object({
-  email: z.string().min(1, t('auth.emailRequired')).email(t('auth.emailInvalid')),
-  password: z.string().min(1, t('auth.passwordRequired')),
+  email: z.string().min(1, 'Escribe tu correo.').email('Ese correo no parece válido.'),
+  password: z.string().min(1, 'Escribe tu contraseña.'),
 });
 
 type SignInValues = z.infer<typeof signInSchema>;
@@ -35,26 +37,40 @@ export function SignInPage() {
     try {
       await signIn(values.email, values.password);
     } catch {
-      setFormError(t('auth.invalidCredentials'));
+      setFormError('Correo o contraseña incorrectos.');
     }
   });
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          {/* TODO(rgf-ds): CardTitle is a plain <div> and takes no `render` prop, so the page
-              heading has to be announced by hand. See docs/design-system.md. */}
-          <CardTitle role="heading" aria-level={1}>
-            {t('auth.signInTitle')}
-          </CardTitle>
-          <CardDescription>{t('auth.signInSubtitle')}</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <main className="flex min-h-dvh justify-center bg-white">
+      <div className="w-full max-w-102 flex flex-col justify-between gap-12 h-dvh py-8">
+        <div className="flex items-center gap-2 mx-auto">
+          <RayaMark size={32} />
+          <p className="font-semibold text-xl">Raya</p>
+        </div>
+
+        <div className="flex flex-col gap-12">
+          <div className="text-center text-slate-600 text-sm">
+            <h2
+              className="text-xl text-center tracking-tight font-medium text-slate-700"
+              role="heading"
+              aria-level={1}
+            >
+              Iniciar sesión
+            </h2>
+            <p>Completa los siguientes datos para ingresar</p>
+          </div>
           <form onSubmit={onSubmit} className="grid gap-4" noValidate>
             <div className="grid gap-2">
-              <Label htmlFor="email">{t('auth.email')}</Label>
-              <Input id="email" type="email" autoComplete="email" autoFocus {...register('email')} />
+              <Label htmlFor="email">Correo</Label>
+              <Input
+                size="xl"
+                id="email"
+                type="email"
+                autoComplete="email"
+                autoFocus
+                {...register('email')}
+              />
               {errors.email ? (
                 <p role="alert" className="text-sm text-destructive">
                   {errors.email.message}
@@ -63,10 +79,10 @@ export function SignInPage() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="password">{t('auth.password')}</Label>
-              <Input
+              <Label htmlFor="password">Contraseña</Label>
+              <PasswordInput
+                size="xl"
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 {...register('password')}
               />
@@ -83,12 +99,34 @@ export function SignInPage() {
               </p>
             ) : null}
 
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? t('auth.signingIn') : t('auth.signIn')}
+            <Button size="lg" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Entrando…' : 'Iniciar sesión'}
             </Button>
+            <Link
+              to="https://wa.me/524774122683"
+              target="_blank"
+              className="text-sm text-center text-slate-600 underline"
+            >
+              ¿Necesitas ayuda?
+            </Link>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+
+        <div className="flex flex-col gap-2 justify-center items-center">
+          <p className="text-center text-sm text-slate-600 max-w-[320px]">
+            Todos la información en Raya es confidencial. Si tienes problemas para iniciar sesión,
+            contacta a tu administrador de Raya.
+          </p>
+          <ul className="mt-4 flex gap-6 text-center text-sm text-gray-600">
+            <li>2027 Raya Software</li>
+            <li>León, Guanajuato</li>
+            <li>Aldama Agency</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <img src="" alt="Raya Banner" />
+      </div>
     </main>
   );
 }

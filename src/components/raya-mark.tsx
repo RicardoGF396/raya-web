@@ -1,0 +1,40 @@
+interface RayaMarkProps {
+  /** Side of the square, in pixels. */
+  size?: number;
+  className?: string;
+  /**
+   * Only when the mark stands alone. Next to the word "Raya" it is decorative, and a title would
+   * make a screen reader say the name twice.
+   */
+  title?: string;
+}
+
+/**
+ * The Raya mark: a solid square with two slots of different length cut out of it.
+ *
+ * The two lengths are the point — a day is worth one or a half (BR-02), and the week is 5.5 days.
+ * It is one path with `evenodd`, so the slots are true holes rather than shapes painted in the
+ * background colour: the mark sits on any surface, light or dark, without a variant. The fill is
+ * `currentColor`, so it takes the text colour of wherever it is placed.
+ */
+export function RayaMark({ size = 40, className, title }: RayaMarkProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 96 96"
+      className={className}
+      fill="currentColor"
+      focusable="false"
+      {...(title ? { role: 'img' } : { 'aria-hidden': true })}
+    >
+      {title ? <title>{title}</title> : null}
+      <path
+        fillRule="evenodd"
+        d="M22 0 H74 A22 22 0 0 1 96 22 V74 A22 22 0 0 1 74 96 H22 A22 22 0 0 1 0 74 V22 A22 22 0 0 1 22 0 Z
+           M27 28.5 A7.5 7.5 0 0 1 42 28.5 V67.5 A7.5 7.5 0 0 1 27 67.5 Z
+           M54 46.5 A7.5 7.5 0 0 1 69 46.5 V67.5 A7.5 7.5 0 0 1 54 67.5 Z"
+      />
+    </svg>
+  );
+}

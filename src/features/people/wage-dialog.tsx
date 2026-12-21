@@ -18,7 +18,6 @@ import { useAuthorizeWage } from './use-people';
 import { ApiError } from '@/lib/api-client';
 import { formatCents } from '@/lib/format';
 import { mondayOf } from '@/lib/week';
-import { t } from '@/i18n';
 
 interface WageDialogProps {
   open: boolean;
@@ -68,19 +67,19 @@ export function WageDialog({
   const submit = () => {
     const amountCents = toCents(amount);
     if (amountCents === null) {
-      setFieldError(t('wage.amountRequired'));
+      setFieldError('Escribe el sueldo.');
       return;
     }
     if (amountCents <= 0) {
-      setFieldError(t('wage.amountPositive'));
+      setFieldError('El sueldo debe ser mayor que cero.');
       return;
     }
     if (authorizedBy.trim() === '') {
-      setFieldError(t('wage.authorizedByRequired'));
+      setFieldError('Escribe quién lo autorizó.');
       return;
     }
     if (effectiveWeekStart === '') {
-      setFieldError(t('wage.weekRequired'));
+      setFieldError('Elige desde qué semana aplica.');
       return;
     }
     setFieldError(null);
@@ -102,36 +101,36 @@ export function WageDialog({
     authorize.error instanceof ApiError
       ? authorize.error.message
       : authorize.error instanceof Error
-        ? t('errors.generic')
+        ? 'Ocurrió un error. Intenta de nuevo.'
         : null;
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('wage.title')}</DialogTitle>
-          <DialogDescription>{t('wage.description')}</DialogDescription>
+          <DialogTitle>Cambiar sueldo</DialogTitle>
+          <DialogDescription>Un sueldo no se edita: se autoriza uno nuevo y el anterior queda en el historial.</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
           <Field>
-            <FieldLabel htmlFor="wage-amount">{t('wage.amount')}</FieldLabel>
+            <FieldLabel htmlFor="wage-amount">Sueldo semanal</FieldLabel>
             <Input
               id="wage-amount"
               inputMode="decimal"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
-              placeholder={t('wage.amountPlaceholder')}
+              placeholder="0.00"
             />
             {currentWageCents !== null ? (
               <FieldDescription>
-                {t('wage.current', { amount: formatCents(currentWageCents) })}
+                {`Ahora: ${formatCents(currentWageCents)}`}
               </FieldDescription>
             ) : null}
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="wage-week">{t('wage.effectiveWeek')}</FieldLabel>
+            <FieldLabel htmlFor="wage-week">Desde la semana del</FieldLabel>
             <Input
               id="wage-week"
               type="date"
@@ -141,22 +140,22 @@ export function WageDialog({
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="wage-authorized-by">{t('wage.authorizedBy')}</FieldLabel>
+            <FieldLabel htmlFor="wage-authorized-by">Quién lo autorizó</FieldLabel>
             <Input
               id="wage-authorized-by"
               value={authorizedBy}
               onChange={(event) => setAuthorizedBy(event.target.value)}
-              placeholder={t('wage.authorizedByPlaceholder')}
+              placeholder="Nombre de quien autoriza"
             />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="wage-reason">{t('wage.reason')}</FieldLabel>
+            <FieldLabel htmlFor="wage-reason">Motivo</FieldLabel>
             <Textarea
               id="wage-reason"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder={t('wage.reasonPlaceholder')}
+              placeholder="Por qué cambia"
               rows={2}
             />
           </Field>
@@ -170,11 +169,9 @@ export function WageDialog({
         </div>
 
         <DialogFooter showCloseButton={false}>
-          <Button variant="outline" onClick={close} disabled={authorize.isPending}>
-            {t('catalog.cancel')}
-          </Button>
+          <Button variant="outline" onClick={close} disabled={authorize.isPending}>Cancelar</Button>
           <Button onClick={submit} disabled={authorize.isPending}>
-            {authorize.isPending ? t('wage.submitting') : t('wage.submit')}
+            {authorize.isPending ? 'Autorizando…' : 'Autorizar'}
           </Button>
         </DialogFooter>
       </DialogContent>

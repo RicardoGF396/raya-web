@@ -21,7 +21,6 @@ import {
 import { useCreateTransfer } from './use-people';
 import { useSites } from '@/features/catalog/use-catalog';
 import { ApiError } from '@/lib/api-client';
-import { t } from '@/i18n';
 
 interface TransferDialogProps {
   open: boolean;
@@ -62,11 +61,11 @@ export function TransferDialog({
 
   const submit = () => {
     if (toSiteId === '') {
-      setFieldError(t('transfer.siteRequired'));
+      setFieldError('Elige la obra destino.');
       return;
     }
     if (effectiveDate === '') {
-      setFieldError(t('transfer.dateRequired'));
+      setFieldError('Elige desde qué día aplica.');
       return;
     }
     setFieldError(null);
@@ -81,25 +80,25 @@ export function TransferDialog({
     transfer.error instanceof ApiError
       ? transfer.error.message
       : transfer.error instanceof Error
-        ? t('errors.generic')
+        ? 'Ocurrió un error. Intenta de nuevo.'
         : null;
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('transfer.title')}</DialogTitle>
+          <DialogTitle>Mover de obra</DialogTitle>
           <DialogDescription>
-            {t('transfer.description', { name: workerName })}
+            {`${workerName} dejará de cargarse a su obra actual desde el día que elijas. Los días anteriores no cambian.`}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
           <Field>
-            <FieldLabel>{t('transfer.toSite')}</FieldLabel>
+            <FieldLabel>Obra destino</FieldLabel>
             <Select value={toSiteId} onValueChange={(value) => setToSiteId(String(value ?? ''))}>
               <SelectTrigger>
-                <SelectValue placeholder={t('transfer.pickSite')} />
+                <SelectValue placeholder="Elige una obra" />
               </SelectTrigger>
               <SelectContent>
                 {options.map((site) => (
@@ -112,7 +111,7 @@ export function TransferDialog({
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="transfer-date">{t('transfer.effectiveDate')}</FieldLabel>
+            <FieldLabel htmlFor="transfer-date">Desde qué día</FieldLabel>
             <Input
               id="transfer-date"
               type="date"
@@ -122,12 +121,12 @@ export function TransferDialog({
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="transfer-reason">{t('transfer.reason')}</FieldLabel>
+            <FieldLabel htmlFor="transfer-reason">Motivo</FieldLabel>
             <Textarea
               id="transfer-reason"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder={t('transfer.reasonPlaceholder')}
+              placeholder="Por qué se mueve"
               rows={2}
             />
           </Field>
@@ -141,11 +140,9 @@ export function TransferDialog({
         </div>
 
         <DialogFooter showCloseButton={false}>
-          <Button variant="outline" onClick={close} disabled={transfer.isPending}>
-            {t('catalog.cancel')}
-          </Button>
+          <Button variant="outline" onClick={close} disabled={transfer.isPending}>Cancelar</Button>
           <Button onClick={submit} disabled={transfer.isPending}>
-            {transfer.isPending ? t('transfer.submitting') : t('transfer.submit')}
+            {transfer.isPending ? 'Moviendo…' : 'Mover'}
           </Button>
         </DialogFooter>
       </DialogContent>

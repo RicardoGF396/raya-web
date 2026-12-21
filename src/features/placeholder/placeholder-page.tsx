@@ -1,5 +1,4 @@
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from 'rgf-ds';
-import { t } from '@/i18n';
 
 /** Stands in for the screens that arrive in sprints 2 to 6. */
 export function PlaceholderPage({ title }: { title: string }) {
@@ -10,7 +9,7 @@ export function PlaceholderPage({ title }: { title: string }) {
           {title}
         </EmptyTitle>
         <EmptyDescription>
-          {t('empty.comingSoon')} {t('empty.comingSoonDetail')}
+          {'Esta pantalla llega en un sprint posterior.'} {'Por ahora el menú y la sesión ya funcionan.'}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>

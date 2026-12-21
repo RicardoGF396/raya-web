@@ -20,7 +20,6 @@ import {
 } from 'rgf-ds';
 import { MIN_SEARCH_LENGTH, useWorkerSearch, type SearchHit } from './use-people';
 import { formatCents } from '@/lib/format';
-import { t } from '@/i18n';
 
 /**
  * Finding a person is the first thing anybody does, so the box is always on screen and `/` puts the
@@ -56,8 +55,8 @@ export function SearchPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('search.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('search.hint')}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Buscar a una persona</h1>
+        <p className="text-sm text-muted-foreground">Escribe al menos dos letras. No hacen falta acentos.</p>
       </header>
 
       <div className="relative">
@@ -70,8 +69,8 @@ export function SearchPage() {
           type="search"
           value={term}
           onChange={(event) => setTerm(event.target.value)}
-          placeholder={t('search.placeholder')}
-          aria-label={t('search.title')}
+          placeholder="Nombre del trabajador…"
+          aria-label="Buscar a una persona"
           autoFocus
           className="pl-9"
         />
@@ -82,14 +81,12 @@ export function SearchPage() {
 
       {isFetching ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner className="size-4" aria-hidden />
-          {t('search.searching')}
-        </p>
+          <Spinner className="size-4" aria-hidden />Buscando…</p>
       ) : null}
 
       {isError ? (
         <p className="text-sm text-destructive" role="alert">
-          {error instanceof Error ? error.message : t('errors.generic')}
+          {error instanceof Error ? error.message : 'Ocurrió un error. Intenta de nuevo.'}
         </p>
       ) : null}
 
@@ -99,8 +96,8 @@ export function SearchPage() {
             <EmptyMedia variant="icon">
               <UserRound aria-hidden />
             </EmptyMedia>
-            <EmptyTitle>{t('search.empty')}</EmptyTitle>
-            <EmptyDescription>{t('search.hint')}</EmptyDescription>
+            <EmptyTitle>Nadie coincide con esa búsqueda.</EmptyTitle>
+            <EmptyDescription>Escribe al menos dos letras. No hacen falta acentos.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : null}
@@ -109,8 +106,8 @@ export function SearchPage() {
         <>
           <p className="text-xs text-muted-foreground">
             {hits.length === 1
-              ? t('search.resultCountOne')
-              : t('search.resultCount', { count: hits.length })}
+              ? '1 persona'
+              : `${hits.length} personas`}
           </p>
           <ItemGroup className="gap-2">
             {hits.map((hit) => (
@@ -120,7 +117,7 @@ export function SearchPage() {
         </>
       ) : null}
 
-      {tooShort ? <p className="text-sm text-muted-foreground">{t('search.hint')}</p> : null}
+      {tooShort ? <p className="text-sm text-muted-foreground">Escribe al menos dos letras. No hacen falta acentos.</p> : null}
     </div>
   );
 }
@@ -140,17 +137,17 @@ function WorkerResult({ hit }: { hit: SearchHit }) {
           {hit.alias ? (
             <span className="text-xs font-normal text-muted-foreground">({hit.alias})</span>
           ) : null}
-          {!hit.active ? <Badge variant="secondary">{t('search.inactive')}</Badge> : null}
+          {!hit.active ? <Badge variant="secondary">Dado de baja</Badge> : null}
         </ItemTitle>
         {lines.length === 0 ? (
-          <ItemDescription>{t('search.noSite')}</ItemDescription>
+          <ItemDescription>Sin obra</ItemDescription>
         ) : (
           lines.map((line) => (
             <ItemDescription key={line.id}>
-              {line.position} · {line.siteName ?? t('search.noSite')} ·{' '}
-              {line.supervisorName ?? t('search.noSupervisor')} ·{' '}
+              {line.position} · {line.siteName ?? 'Sin obra'} ·{' '}
+              {line.supervisorName ?? 'Sin residente'} ·{' '}
               {line.weeklyWageCents === null
-                ? t('search.noWage')
+                ? 'Sin sueldo'
                 : formatCents(line.weeklyWageCents)}
             </ItemDescription>
           ))

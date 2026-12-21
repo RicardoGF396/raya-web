@@ -79,6 +79,66 @@ Conviene revisar también el `<meta name="color-scheme">` que las plantillas sug
 reglas puestas, la meta deja de decidir nada, que es justo lo que se busca.
 
 
+### DS-03 · `Input` no tiene tamaños, y a la escala le falta un paso
+
+**Versión:** 0.5.0
+**Qué pasa:** `Input` escribe su altura a mano (`h-8`) y su firma es `React.ComponentProps<"input">`
+pelada, sin `size`. `Button` tiene cuatro tamaños (`h-6`, `h-7`, `h-8`, `h-9`) y `SelectTrigger`
+dos. Así que se puede pedir un botón más alto pero no un campo más alto, y los tres controles
+quedan clavados en `h-8` sin un token de altura que un producto pueda retocar de una vez.
+
+**Ojo con las cifras:** el tema fija `html { font-size: var(--wds-root-font-size, 90%) }`, así que
+toda la escala en `rem` rinde al 0.9. `h-8` no son 32 px sino **28.8**, y `h-9` son 32.4. Eso
+explica por qué los controles se sienten apretados aunque sobre el papel midan lo de siempre. Hay
+salida — subir `--wds-root-font-size` a 100% — pero mueve la interfaz entera, no sólo los campos.
+
+Hay además un detalle que probablemente explica la omisión: `size` ya existe como atributo nativo
+de `<input>`, donde significa un número de caracteres. Para exponer la prop hay que taparlo con
+`Omit<..., 'size'>`. Vale la pena hacerlo: cualquier otro nombre rompe la simetría con `Button`, y
+el atributo nativo no lo usa nadie.
+
+**Cómo lo vimos:** rediseñando el inicio de sesión, pidiendo campos más altos. No hubo forma de
+hacerlo sin pisar la clase desde fuera.
+
+**Qué debería hacer el design system:** darle a `Input` la misma prop `size` que a `Button`, y
+añadir el paso `xl` (`h-10`, 36 px reales) que le falta a la escala, en los dos. Mejor aún, sacar la altura de
+`Input`, `Button` y `SelectTrigger` a un token común.
+
+**Parche aquí:** `src/components/input.tsx` envuelve el `Input` del design system y añade la
+escala. Se borra el día que la prop exista.
+
+### DS-04 · El autocompletado de Chrome ignora el tema
+
+**Versión:** 0.5.0
+**Qué pasa:** un campo autocompletado se pinta con el lavanda del navegador y deja de parecerse al
+resto del formulario. `background-color` no lo corrige: Chrome la aplica en una capa que la hoja de
+estilos no alcanza. Es primo de DS-02 — las dos son cosas que el navegador pinta por su cuenta y
+que el design system no reclama.
+
+**Cómo lo vimos:** al entrar con las credenciales guardadas en el inicio de sesión.
+
+**Qué debería hacer el design system:** neutralizarlo en el `Input`, con los tokens del tema. El
+camino que funciona es aplazar la transición de color (`transition: background-color 600000s`), que
+deja a la vista el fondo propio del campo. El truco habitual de `box-shadow: inset` también tapa el
+color, pero en Tailwind v4 el anillo de foco **es** una sombra, así que lo borra.
+
+**Parche aquí:** la regla sobre `[data-slot='input']` en `src/styles.css`.
+
+### DS-05 · No hay campo de contraseña
+
+**Versión:** 0.5.0
+**Qué pasa:** el design system no trae un campo de contraseña, así que cada producto que pida una
+reconstruye lo mismo: el botón del ojo, su etiqueta cambiante, el cambio de `type` y el
+`type="button"` que evita que el botón envíe el formulario. Son cuatro detalles fáciles de olvidar,
+y tres de ellos son de accesibilidad.
+
+**Cómo lo vimos:** el inicio de sesión no tenía forma de ver la contraseña escrita.
+
+**Qué debería hacer el design system:** un `PasswordInput` armado sobre `InputGroup`, que ya tiene
+las piezas (`InputGroupAddon align="inline-end"` + `InputGroupButton`).
+
+**Parche aquí:** `src/components/password-input.tsx`.
+
 ## Resueltos
 
 _(todavía ninguno)_

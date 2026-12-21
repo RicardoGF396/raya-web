@@ -20,7 +20,6 @@ import {
 } from 'rgf-ds';
 import { useSetSupervisorActive, useSites, useSupervisors, useUpdateSite } from './use-catalog';
 import { NewSiteDialog, NewSupervisorDialog, NewWorkerDialog } from './catalog-dialogs';
-import { t } from '@/i18n';
 
 /**
  * The lists everything else picks from. Nothing here is deleted: a baja deactivates, because old
@@ -32,7 +31,7 @@ export function CatalogPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('catalog.title')}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Catálogos</h1>
       </header>
 
       <Field orientation="horizontal">
@@ -41,14 +40,14 @@ export function CatalogPage() {
           checked={includeInactive}
           onCheckedChange={(checked) => setIncludeInactive(checked === true)}
         />
-        <FieldLabel htmlFor="include-inactive">{t('catalog.showInactive')}</FieldLabel>
+        <FieldLabel htmlFor="include-inactive">Ver los dados de baja</FieldLabel>
       </Field>
 
       <Tabs defaultValue="sites">
         <TabsList>
-          <TabsTrigger value="sites">{t('catalog.sites')}</TabsTrigger>
-          <TabsTrigger value="supervisors">{t('catalog.supervisors')}</TabsTrigger>
-          <TabsTrigger value="workers">{t('catalog.workers')}</TabsTrigger>
+          <TabsTrigger value="sites">Obras</TabsTrigger>
+          <TabsTrigger value="supervisors">Residentes</TabsTrigger>
+          <TabsTrigger value="workers">Trabajadores</TabsTrigger>
         </TabsList>
 
         <TabsContent value="sites">
@@ -76,29 +75,27 @@ function SitesTab({ includeInactive }: { includeInactive: boolean }) {
     <div className="flex flex-col gap-4 pt-4">
       <div>
         <Button size="sm" onClick={() => setCreating(true)}>
-          <Plus aria-hidden />
-          {t('catalog.newSite')}
-        </Button>
+          <Plus aria-hidden />Nueva obra</Button>
       </div>
 
       {sites && sites.length > 0 ? (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t('catalog.name')}</TableHead>
-              <TableHead>{t('catalog.supervisor')}</TableHead>
-              <TableHead>{t('catalog.status')}</TableHead>
-              <TableHead className="text-right">{t('catalog.actions')}</TableHead>
+              <TableHead>Nombre</TableHead>
+              <TableHead>Residente</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {sites.map((site) => (
               <TableRow key={site.id}>
                 <TableCell className="font-medium">{site.name}</TableCell>
-                <TableCell>{site.supervisor?.name ?? t('catalog.noSupervisor')}</TableCell>
+                <TableCell>{site.supervisor?.name ?? 'Sin residente'}</TableCell>
                 <TableCell>
                   <Badge variant={site.active ? 'default' : 'secondary'}>
-                    {site.active ? t('catalog.active') : t('catalog.inactive')}
+                    {site.active ? 'Activa' : 'De baja'}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
@@ -108,7 +105,7 @@ function SitesTab({ includeInactive }: { includeInactive: boolean }) {
                     disabled={updateSite.isPending}
                     onClick={() => updateSite.mutate({ id: site.id, active: !site.active })}
                   >
-                    {site.active ? t('catalog.deactivate') : t('catalog.activate')}
+                    {site.active ? 'Dar de baja' : 'Reactivar'}
                   </Button>
                 </TableCell>
               </TableRow>
@@ -116,7 +113,7 @@ function SitesTab({ includeInactive }: { includeInactive: boolean }) {
           </TableBody>
         </Table>
       ) : (
-        <p className="text-sm text-muted-foreground">{t('catalog.noSites')}</p>
+        <p className="text-sm text-muted-foreground">Todavía no hay obras.</p>
       )}
 
       <NewSiteDialog open={creating} onOpenChange={setCreating} />
@@ -135,18 +132,16 @@ function SupervisorsTab({ includeInactive }: { includeInactive: boolean }) {
     <div className="flex flex-col gap-4 pt-4">
       <div>
         <Button size="sm" onClick={() => setCreating(true)}>
-          <Plus aria-hidden />
-          {t('catalog.newSupervisor')}
-        </Button>
+          <Plus aria-hidden />Nuevo residente</Button>
       </div>
 
       {supervisors && supervisors.length > 0 ? (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t('catalog.name')}</TableHead>
-              <TableHead>{t('catalog.status')}</TableHead>
-              <TableHead className="text-right">{t('catalog.actions')}</TableHead>
+              <TableHead>Nombre</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -155,7 +150,7 @@ function SupervisorsTab({ includeInactive }: { includeInactive: boolean }) {
                 <TableCell className="font-medium">{supervisor.name}</TableCell>
                 <TableCell>
                   <Badge variant={supervisor.active ? 'default' : 'secondary'}>
-                    {supervisor.active ? t('catalog.activeMale') : t('catalog.inactive')}
+                    {supervisor.active ? 'Activo' : 'De baja'}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
@@ -167,7 +162,7 @@ function SupervisorsTab({ includeInactive }: { includeInactive: boolean }) {
                       setActive.mutate({ id: supervisor.id, active: !supervisor.active })
                     }
                   >
-                    {supervisor.active ? t('catalog.deactivate') : t('catalog.activate')}
+                    {supervisor.active ? 'Dar de baja' : 'Reactivar'}
                   </Button>
                 </TableCell>
               </TableRow>
@@ -175,7 +170,7 @@ function SupervisorsTab({ includeInactive }: { includeInactive: boolean }) {
           </TableBody>
         </Table>
       ) : (
-        <p className="text-sm text-muted-foreground">{t('catalog.noSupervisors')}</p>
+        <p className="text-sm text-muted-foreground">Todavía no hay residentes.</p>
       )}
 
       <NewSupervisorDialog open={creating} onOpenChange={setCreating} />
@@ -193,10 +188,8 @@ function WorkersTab() {
   return (
     <div className="flex flex-col gap-4 pt-4">
       <Button size="sm" className="self-start" onClick={() => setCreating(true)}>
-        <Plus aria-hidden />
-        {t('catalog.newWorker')}
-      </Button>
-      <p className="text-sm text-muted-foreground">{t('search.hint')}</p>
+        <Plus aria-hidden />Nuevo trabajador</Button>
+      <p className="text-sm text-muted-foreground">Escribe al menos dos letras. No hacen falta acentos.</p>
       <NewWorkerDialog open={creating} onOpenChange={setCreating} />
     </div>
   );

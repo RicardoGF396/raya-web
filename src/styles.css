@@ -24,3 +24,29 @@ body,
 .dark {
   color-scheme: dark;
 }
+
+/* TODO(rgf-ds): DS-04. El design system no neutraliza el autocompletado de Chrome, así que un
+   campo autocompletado se pinta con el lavanda del navegador y deja de parecerse al resto del
+   formulario. `background-color` no lo corrige: Chrome la aplica en una capa que la hoja de
+   estilos no alcanza. El truco es aplazar la transición de color para siempre, que deja el fondo
+   propio del campo a la vista sin tocar `box-shadow` — y por tanto sin romper el anillo de foco,
+   que en Tailwind v4 es una sombra. Esto pertenece al Input del design system, no a Raya.
+   Ver docs/design-system.md. */
+/* `InputGroupInput` reescribe el data-slot a `input-group-control`, así que un campo dentro de un
+   grupo no responde al selector del campo suelto. Van los dos. */
+[data-slot='input']:autofill,
+[data-slot='input']:-webkit-autofill,
+[data-slot='input']:-webkit-autofill:hover,
+[data-slot='input']:-webkit-autofill:focus,
+[data-slot='input']:-webkit-autofill:active,
+[data-slot='input-group-control']:autofill,
+[data-slot='input-group-control']:-webkit-autofill,
+[data-slot='input-group-control']:-webkit-autofill:hover,
+[data-slot='input-group-control']:-webkit-autofill:focus,
+[data-slot='input-group-control']:-webkit-autofill:active {
+  transition:
+    background-color 600000s 0s,
+    color 600000s 0s;
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+}

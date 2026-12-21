@@ -1,6 +1,5 @@
 import { env } from './env';
 import { supabase } from './supabase';
-import { t } from '@/i18n';
 
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
@@ -45,14 +44,14 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   }).catch(() => {
-    throw new ApiError(0, { code: 'network_error', message: t('errors.network') });
+    throw new ApiError(0, { code: 'network_error', message: 'No pudimos conectarnos con el servidor.' });
   });
 
   const payload: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
     const error = (payload as ApiErrorBody | null)?.error;
-    throw new ApiError(response.status, error ?? { code: 'unknown', message: t('errors.generic') });
+    throw new ApiError(response.status, error ?? { code: 'unknown', message: 'Ocurrió un error. Intenta de nuevo.' });
   }
 
   return (payload as { data: T }).data;

@@ -7,7 +7,6 @@ import { SearchPage } from '@/features/people/search-page';
 import { WorkerCardPage } from '@/features/people/worker-card-page';
 import { CatalogPage } from '@/features/catalog/catalog-page';
 import { NotFoundPage } from './not-found-page';
-import { t } from '@/i18n';
 
 export const router = createBrowserRouter([
   { path: '/entrar', element: <SignInPage /> },
@@ -21,11 +20,11 @@ export const router = createBrowserRouter([
           { path: 'buscar', element: <SearchPage /> },
           { path: 'personas/:id', element: <WorkerCardPage /> },
           { path: 'catalogos', element: <CatalogPage /> },
-          { path: 'asistencia', element: <PlaceholderPage title={t('nav.attendance')} /> },
-          { path: 'gastos', element: <PlaceholderPage title={t('nav.expenses')} /> },
-          { path: 'resumen', element: <PlaceholderPage title={t('nav.summary')} /> },
-          { path: 'semanas', element: <PlaceholderPage title={t('nav.weeks')} /> },
-          { path: 'links', element: <PlaceholderPage title={t('nav.links')} /> },
+          { path: 'asistencia', element: <PlaceholderPage title="Asistencia" /> },
+          { path: 'gastos', element: <PlaceholderPage title="Gastos" /> },
+          { path: 'resumen', element: <PlaceholderPage title="Resumen" /> },
+          { path: 'semanas', element: <PlaceholderPage title="Semanas" /> },
+          { path: 'links', element: <PlaceholderPage title="Links" /> },
         ],
       },
     ],

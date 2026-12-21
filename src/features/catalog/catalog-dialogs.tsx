@@ -27,7 +27,6 @@ import {
   type CreateWorkerResult,
 } from './use-catalog';
 import { ApiError } from '@/lib/api-client';
-import { t } from '@/i18n';
 
 interface DialogProps {
   open: boolean;
@@ -36,7 +35,7 @@ interface DialogProps {
 
 function useRequestError(error: unknown): string | null {
   if (error instanceof ApiError) return error.message;
-  if (error instanceof Error) return t('errors.generic');
+  if (error instanceof Error) return 'Ocurrió un error. Intenta de nuevo.';
   return null;
 }
 
@@ -55,7 +54,7 @@ export function NewSupervisorDialog({ open, onOpenChange }: DialogProps) {
 
   const submit = () => {
     if (name.trim() === '') {
-      setFieldError(t('catalog.nameRequired'));
+      setFieldError('Escribe un nombre.');
       return;
     }
     setFieldError(null);
@@ -66,11 +65,11 @@ export function NewSupervisorDialog({ open, onOpenChange }: DialogProps) {
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('catalog.newSupervisor')}</DialogTitle>
+          <DialogTitle>Nuevo residente</DialogTitle>
         </DialogHeader>
 
         <Field>
-          <FieldLabel htmlFor="supervisor-name">{t('catalog.supervisorName')}</FieldLabel>
+          <FieldLabel htmlFor="supervisor-name">Nombre del residente</FieldLabel>
           <Input
             id="supervisor-name"
             value={name}
@@ -86,11 +85,9 @@ export function NewSupervisorDialog({ open, onOpenChange }: DialogProps) {
         </Field>
 
         <DialogFooter showCloseButton={false}>
-          <Button variant="outline" onClick={close} disabled={create.isPending}>
-            {t('catalog.cancel')}
-          </Button>
+          <Button variant="outline" onClick={close} disabled={create.isPending}>Cancelar</Button>
           <Button onClick={submit} disabled={create.isPending}>
-            {create.isPending ? t('catalog.creating') : t('catalog.create')}
+            {create.isPending ? 'Guardando…' : 'Dar de alta'}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -118,7 +115,7 @@ export function NewSiteDialog({ open, onOpenChange }: DialogProps) {
 
   const submit = () => {
     if (name.trim() === '') {
-      setFieldError(t('catalog.nameRequired'));
+      setFieldError('Escribe un nombre.');
       return;
     }
     setFieldError(null);
@@ -136,12 +133,12 @@ export function NewSiteDialog({ open, onOpenChange }: DialogProps) {
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('catalog.newSite')}</DialogTitle>
+          <DialogTitle>Nueva obra</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
           <Field>
-            <FieldLabel htmlFor="site-name">{t('catalog.siteName')}</FieldLabel>
+            <FieldLabel htmlFor="site-name">Nombre de la obra</FieldLabel>
             <Input
               id="site-name"
               value={name}
@@ -151,7 +148,7 @@ export function NewSiteDialog({ open, onOpenChange }: DialogProps) {
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="site-address">{t('catalog.address')}</FieldLabel>
+            <FieldLabel htmlFor="site-address">Dirección</FieldLabel>
             <Input
               id="site-address"
               value={address}
@@ -160,13 +157,13 @@ export function NewSiteDialog({ open, onOpenChange }: DialogProps) {
           </Field>
 
           <Field>
-            <FieldLabel>{t('catalog.supervisor')}</FieldLabel>
+            <FieldLabel>Residente</FieldLabel>
             <Select
               value={supervisorId}
               onValueChange={(value) => setSupervisorId(String(value ?? ''))}
             >
               <SelectTrigger>
-                <SelectValue placeholder={t('catalog.noSupervisor')} />
+                <SelectValue placeholder="Sin residente" />
               </SelectTrigger>
               <SelectContent>
                 {(supervisors ?? []).map((supervisor) => (
@@ -187,11 +184,9 @@ export function NewSiteDialog({ open, onOpenChange }: DialogProps) {
         </div>
 
         <DialogFooter showCloseButton={false}>
-          <Button variant="outline" onClick={close} disabled={create.isPending}>
-            {t('catalog.cancel')}
-          </Button>
+          <Button variant="outline" onClick={close} disabled={create.isPending}>Cancelar</Button>
           <Button onClick={submit} disabled={create.isPending}>
-            {create.isPending ? t('catalog.creating') : t('catalog.create')}
+            {create.isPending ? 'Guardando…' : 'Dar de alta'}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -230,11 +225,11 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
 
   const send = (ignoreSimilar: boolean) => {
     if (fullName.trim() === '') {
-      setFieldError(t('catalog.nameRequired'));
+      setFieldError('Escribe un nombre.');
       return;
     }
     if (position.trim() === '') {
-      setFieldError(t('catalog.positionRequired'));
+      setFieldError('Escribe el puesto.');
       return;
     }
     setFieldError(null);
@@ -265,8 +260,8 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
       <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('catalog.similarTitle')}</DialogTitle>
-            <DialogDescription>{t('catalog.similarBody')}</DialogDescription>
+            <DialogTitle>¿Es alguien que ya está dado de alta?</DialogTitle>
+            <DialogDescription>Hay nombres muy parecidos. Revisa antes de crear a otra persona.</DialogDescription>
           </DialogHeader>
 
           <ul className="flex flex-col gap-1 text-sm">
@@ -287,11 +282,9 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
           </ul>
 
           <DialogFooter showCloseButton={false}>
-            <Button variant="outline" onClick={close}>
-              {t('catalog.similarCancel')}
-            </Button>
+            <Button variant="outline" onClick={close}>Ya está, no la creo</Button>
             <Button onClick={() => send(true)} disabled={create.isPending}>
-              {create.isPending ? t('catalog.creating') : t('catalog.similarConfirm')}
+              {create.isPending ? 'Guardando…' : 'Es otra persona, darla de alta'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -303,12 +296,12 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('catalog.newWorker')}</DialogTitle>
+          <DialogTitle>Nuevo trabajador</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
           <Field>
-            <FieldLabel htmlFor="worker-name">{t('catalog.workerName')}</FieldLabel>
+            <FieldLabel htmlFor="worker-name">Nombre completo</FieldLabel>
             <Input
               id="worker-name"
               value={fullName}
@@ -318,7 +311,7 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="worker-alias">{t('catalog.alias')}</FieldLabel>
+            <FieldLabel htmlFor="worker-alias">Apodo</FieldLabel>
             <Input
               id="worker-alias"
               value={alias}
@@ -327,7 +320,7 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="worker-position">{t('catalog.position')}</FieldLabel>
+            <FieldLabel htmlFor="worker-position">Puesto</FieldLabel>
             <Input
               id="worker-position"
               value={position}
@@ -336,10 +329,10 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
           </Field>
 
           <Field>
-            <FieldLabel>{t('catalog.site')}</FieldLabel>
+            <FieldLabel>Obra</FieldLabel>
             <Select value={siteId} onValueChange={(value) => setSiteId(String(value ?? ''))}>
               <SelectTrigger>
-                <SelectValue placeholder={t('search.noSite')} />
+                <SelectValue placeholder="Sin obra" />
               </SelectTrigger>
               <SelectContent>
                 {(sites ?? []).map((site) => (
@@ -360,11 +353,9 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
         </div>
 
         <DialogFooter showCloseButton={false}>
-          <Button variant="outline" onClick={close} disabled={create.isPending}>
-            {t('catalog.cancel')}
-          </Button>
+          <Button variant="outline" onClick={close} disabled={create.isPending}>Cancelar</Button>
           <Button onClick={() => send(false)} disabled={create.isPending}>
-            {create.isPending ? t('catalog.creating') : t('catalog.create')}
+            {create.isPending ? 'Guardando…' : 'Dar de alta'}
           </Button>
         </DialogFooter>
       </DialogContent>

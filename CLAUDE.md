@@ -31,8 +31,11 @@ npm run api:types    # regenerate src/types/api.ts from ../raya-api/openapi.json
 - `rgf-ds` is built on Base UI: composition uses the `render` prop, not `asChild`.
 - Tokens come from the design system (`rgf-ds/theme.css`). Brand overrides, if any, go in
   `src/styles.css` — never hard-coded colours in components.
-- Every user-facing string lives in `src/i18n/es-MX.json` and is read with `t('path.to.key')`.
-  Code, identifiers, comments, tests and commit messages are English.
+- User-facing strings are Spanish and are written in place, where they are used. The system is
+  Spanish only and will never be translated, so there is no message catalogue: the indirection
+  would never pay for itself. Code, identifiers, comments, tests and commits are English.
+- The glossary in the API's CLAUDE.md is the vocabulary: obra, residente, encargado, raya. Those
+  words are the client's, so use them exactly and do not drift into synonyms.
 - Money arrives as integer cents and is formatted only at the edge, with `src/lib/format.ts`
   (`$1,234.56`, dates in Mexican Spanish).
 - API types are generated, not hand-written: after `raya-api` changes, run `npm run openapi:write`
@@ -48,7 +51,6 @@ src/
   features/    one folder per area (auth, health, …)
   components/  only what rgf-ds genuinely does not cover
   lib/         api client, supabase, env, formatting
-  i18n/        es-MX.json — the only Spanish in the repo
   types/api.ts generated from the API's OpenAPI document
 e2e/           playwright
 tests/         vitest

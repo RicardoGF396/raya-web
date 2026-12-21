@@ -17,7 +17,6 @@ import { TransferDialog } from './transfer-dialog';
 import { WageDialog } from './wage-dialog';
 import { formatCents, formatShortDate } from '@/lib/format';
 import { WEEKDAY_LABELS, mondayOf } from '@/lib/week';
-import { t } from '@/i18n';
 
 /** Everything known about one person: what they are paid, and where they have been. */
 export function WorkerCardPage() {
@@ -27,9 +26,7 @@ export function WorkerCardPage() {
   if (isPending) {
     return (
       <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-        <Spinner className="size-4" aria-hidden />
-        {t('search.searching')}
-      </div>
+        <Spinner className="size-4" aria-hidden />Buscando…</div>
     );
   }
 
@@ -37,12 +34,10 @@ export function WorkerCardPage() {
     return (
       <div className="flex flex-col items-start gap-4 p-6">
         <p className="text-sm text-destructive" role="alert">
-          {error instanceof Error ? error.message : t('worker.notFound')}
+          {error instanceof Error ? error.message : 'No encontramos a esa persona.'}
         </p>
         <Button variant="outline" render={<Link to="/buscar" />}>
-          <ArrowLeft aria-hidden />
-          {t('worker.back')}
-        </Button>
+          <ArrowLeft aria-hidden />Volver a buscar</Button>
       </div>
     );
   }
@@ -51,18 +46,16 @@ export function WorkerCardPage() {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
       <div>
         <Button variant="ghost" size="sm" render={<Link to="/buscar" />}>
-          <ArrowLeft aria-hidden />
-          {t('worker.back')}
-        </Button>
+          <ArrowLeft aria-hidden />Volver a buscar</Button>
       </div>
 
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{worker.fullName}</h1>
         {worker.alias ? <Badge variant="outline">{worker.alias}</Badge> : null}
-        {!worker.active ? <Badge variant="secondary">{t('search.inactive')}</Badge> : null}
+        {!worker.active ? <Badge variant="secondary">Dado de baja</Badge> : null}
         <Badge variant={worker.contractReceived ? 'default' : 'secondary'} className="gap-1">
           {worker.contractReceived ? <FileCheck2 aria-hidden /> : <FileX2 aria-hidden />}
-          {worker.contractReceived ? t('worker.contractReceived') : t('worker.contractMissing')}
+          {worker.contractReceived ? 'Contrato recibido' : 'Falta el contrato'}
         </Badge>
       </header>
 
@@ -85,26 +78,22 @@ function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine
       <CardHeader>
         <CardTitle>{payLine.position}</CardTitle>
         <CardDescription>
-          {payLine.currentSite?.name ?? t('search.noSite')} ·{' '}
-          {payLine.supervisorName ?? t('search.noSupervisor')}
+          {payLine.currentSite?.name ?? 'Sin obra'} ·{' '}
+          {payLine.supervisorName ?? 'Sin residente'}
         </CardDescription>
         <div className="flex flex-wrap items-center gap-2 pt-2">
           <Button size="sm" variant="outline" onClick={() => setMoving(true)}>
-            <ArrowRightLeft aria-hidden />
-            {t('worker.move')}
-          </Button>
+            <ArrowRightLeft aria-hidden />Mover de obra</Button>
           <Button size="sm" variant="outline" onClick={() => setChangingWage(true)}>
-            <BadgeDollarSign aria-hidden />
-            {t('worker.changeWage')}
-          </Button>
+            <BadgeDollarSign aria-hidden />Cambiar sueldo</Button>
         </div>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-6">
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{t('worker.currentWage')}</h3>
+          <h3 className="text-sm font-medium">Sueldo actual</h3>
           <p className="text-xl font-semibold tabular-nums">
-            {currentWage ? formatCents(currentWage.amountCents) : t('worker.noWages')}
+            {currentWage ? formatCents(currentWage.amountCents) : 'Todavía no tiene un sueldo autorizado.'}
           </p>
         </section>
 
@@ -113,9 +102,9 @@ function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine
 
         <Separator />
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{t('worker.wageHistory')}</h3>
+          <h3 className="text-sm font-medium">Historial de sueldos</h3>
           {payLine.wageHistory.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('worker.noWages')}</p>
+            <p className="text-sm text-muted-foreground">Todavía no tiene un sueldo autorizado.</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {payLine.wageHistory.map((wage) => (
@@ -127,9 +116,9 @@ function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine
 
         <Separator />
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{t('worker.transfers')}</h3>
+          <h3 className="text-sm font-medium">Movimientos entre obras</h3>
           {payLine.transfers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('worker.noTransfers')}</p>
+            <p className="text-sm text-muted-foreground">No se ha movido de obra.</p>
           ) : (
             <ul className="flex flex-col gap-1 text-sm">
               {payLine.transfers.map((transfer) => (
@@ -138,7 +127,7 @@ function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine
                     {formatShortDate(transfer.effectiveDate)}
                   </span>
                   <span>
-                    {transfer.fromSiteName ?? t('search.noSite')} → {transfer.toSiteName}
+                    {transfer.fromSiteName ?? 'Sin obra'} → {transfer.toSiteName}
                   </span>
                   {transfer.reason ? (
                     <span className="text-muted-foreground">· {transfer.reason}</span>
@@ -176,7 +165,7 @@ function WeekStrip({ payLineId }: { payLineId: string }) {
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium">{t('worker.week')}</h3>
+      <h3 className="text-sm font-medium">La semana</h3>
       {isPending || !days ? (
         <Spinner className="size-4" aria-hidden />
       ) : (
@@ -185,12 +174,12 @@ function WeekStrip({ payLineId }: { payLineId: string }) {
             <li
               key={day.date}
               className="flex flex-col gap-1 rounded-md border p-2 text-center"
-              title={`${formatShortDate(day.date)} · ${day.siteName ?? t('search.noSite')}`}
+              title={`${formatShortDate(day.date)} · ${day.siteName ?? 'Sin obra'}`}
             >
               <span className="text-xs text-muted-foreground">
                 {WEEKDAY_LABELS[day.dayIndex]}
               </span>
-              <span className="truncate text-xs" aria-label={day.siteName ?? t('search.noSite')}>
+              <span className="truncate text-xs" aria-label={day.siteName ?? 'Sin obra'}>
                 {day.siteName ?? '—'}
               </span>
             </li>
@@ -208,15 +197,15 @@ function WageRow({ wage }: { wage: WageEntry }) {
         {formatCents(wage.amountCents)}
       </span>
       <span className="text-muted-foreground">
-        {t('worker.fromWeek', { date: formatShortDate(wage.weekStartsOn) })}
+        {`Desde la semana del ${formatShortDate(wage.weekStartsOn)}`}
       </span>
       <span className="text-muted-foreground">
-        · {t('worker.authorizedBy', { name: wage.authorizedBy })}
+        · {`Autorizó ${wage.authorizedBy}`}
       </span>
       {wage.revision > 1 ? (
-        <Badge variant="outline">{t('worker.revision', { n: wage.revision })}</Badge>
+        <Badge variant="outline">{`Revisión ${wage.revision}`}</Badge>
       ) : null}
-      {!wage.inForce ? <Badge variant="secondary">{t('worker.replaced')}</Badge> : null}
+      {!wage.inForce ? <Badge variant="secondary">Reemplazado</Badge> : null}
       {wage.reason ? <span className="text-muted-foreground">· {wage.reason}</span> : null}
     </li>
   );
