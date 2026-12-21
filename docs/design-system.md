@@ -247,6 +247,20 @@ prop `size` (`auto`, `half`, `full`), para que `className` pueda decidirlo.
 **Parche aquí:** `src/features/check-in/sign-sheet.tsx` y `add-person-sheet.tsx` dan el alto con el
 mismo prefijo (`data-[side=bottom]:h-dvh`), con un `TODO(rgf-ds)`.
 
+### DS-12 · `DataTableShell` no exporta la clave de su columna principal
+
+**Versión:** 0.5.0
+**Qué pasa:** para ordenar de entrada por la columna principal, `defaultSort.key` tiene que ser
+`"__primary__"`, la constante interna `PRIMARY_SORT_KEY`, que el paquete no exporta. Sin ella, el
+orden inicial es siempre ascendente.
+
+**Cómo lo vimos:** la lista de Semanas del sprint 4 tiene que mostrar la más reciente primero.
+
+**Qué debería hacer el design system:** exportar `PRIMARY_SORT_KEY`, o aceptar
+`defaultSort: { key: 'primary', dir }` como alias documentado.
+
+**Parche aquí:** `src/features/weeks/weeks-page.tsx` escribe `"__primary__"`, con un `TODO(rgf-ds)`.
+
 ## Resueltos
 
 _(todavía ninguno)_

@@ -1396,6 +1396,616 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/weeks/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Todas las semanas con su estado y el total de su nómina
+         * @description Sprint 4. La más reciente primero. Una semana abierta se calcula al momento; una cerrada se lee de la copia guardada al cierre (BR-09).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Las semanas */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                people: number;
+                                payrollCents: number;
+                                envelopesCents: number;
+                                closedAt: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{id}/payroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * La nómina completa de una semana
+         * @description Sprint 4. Por persona, línea de pago y obra: días, sueldo (BR-02), conceptos (BR-10), ajustes (BR-08), sobre redondeado al peso (BR-15), costo por obra y efectivo a retirar (BR-13). Las obras suman exactamente lo que cobra cada persona. Si la semana está cerrada, es la copia guardada al cierre (BR-09).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description La nómina */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                /** @enum {string} */
+                                source: "live" | "closure";
+                                closedAt: string | null;
+                                closedBy: string | null;
+                                people: {
+                                    workerId: string;
+                                    workerName: string;
+                                    alias: string | null;
+                                    lines: {
+                                        payLineId: string;
+                                        position: string;
+                                        weeklyWageCents: number | null;
+                                        days: number;
+                                        wageCents: number;
+                                        overtimeCents: number;
+                                        payItemsCents: number;
+                                        adjustmentsCents: number;
+                                        totalCents: number;
+                                        sites: {
+                                            siteId: string | null;
+                                            days: number;
+                                            wageCents: number;
+                                            overtimeCents: number;
+                                            payItemsCents: number;
+                                            adjustmentsCents: number;
+                                            totalCents: number;
+                                        }[];
+                                    }[];
+                                    totalCents: number;
+                                    envelopeCents: number;
+                                }[];
+                                sites: {
+                                    siteId: string | null;
+                                    siteName: string | null;
+                                    supervisorId: string | null;
+                                    supervisorName: string | null;
+                                    days: number;
+                                    wageCents: number;
+                                    overtimeCents: number;
+                                    payItemsCents: number;
+                                    adjustmentsCents: number;
+                                    payrollCents: number;
+                                    expensesCents: number;
+                                    cashExpensesCents: number;
+                                    costCents: number;
+                                }[];
+                                totals: {
+                                    payrollCents: number;
+                                    envelopesCents: number;
+                                    expensesCents: number;
+                                    cashExpensesCents: number;
+                                    cashToWithdrawCents: number;
+                                    approvedAgreementsCents: number;
+                                    pendingAgreementsCents: number;
+                                };
+                                warnings: {
+                                    /** @enum {string} */
+                                    code: "missing_wage" | "negative_envelope";
+                                    workerId: string;
+                                    payLineId?: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{id}/close-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lo que falta antes de cerrar una semana
+         * @description Sprint 4. Semana antes del corte (BR-07), entradas sin salida (BR-18), celdas en conflicto, líneas sin sueldo (BR-06), obras sin asistencia, gastos sin revisar, acuerdos sin decidir y sobres negativos. Una semana cerrada no tiene pendientes.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Los pendientes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                pendings: {
+                                    /** @enum {string} */
+                                    code: "before_cutoff" | "pending_exit" | "conflict" | "missing_wage" | "site_without_attendance" | "expenses_pending" | "agreements_pending" | "negative_envelope";
+                                    count: number;
+                                    items: {
+                                        payLineId: string | null;
+                                        workerId: string | null;
+                                        workerName: string | null;
+                                        position: string | null;
+                                        siteId: string | null;
+                                        siteName: string | null;
+                                        date: string | null;
+                                        amountCents: number | null;
+                                    }[];
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar una semana
+         * @description Sprint 4. Guarda la nómina tal como se paga en `week_closures` y bloquea la semana (BR-09). Si hay pendientes, responde 422 `close_has_pendings` con la lista en `details`, salvo que lleguen `confirm: true` y un motivo; entonces cierra y el motivo queda en el historial (BR-16).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        confirm?: boolean;
+                        reason?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description La semana cerrada */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                closedAt: string;
+                                pendings: {
+                                    /** @enum {string} */
+                                    code: "before_cutoff" | "pending_exit" | "conflict" | "missing_wage" | "site_without_attendance" | "expenses_pending" | "agreements_pending" | "negative_envelope";
+                                    count: number;
+                                    items: {
+                                        payLineId: string | null;
+                                        workerId: string | null;
+                                        workerName: string | null;
+                                        position: string | null;
+                                        siteId: string | null;
+                                        siteName: string | null;
+                                        date: string | null;
+                                        amountCents: number | null;
+                                    }[];
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Ya cerrada, o con pendientes sin confirmar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{id}/saturday": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * La lista del lunes: quién tenía contado el sábado
+         * @description Sprint 4. Solo para una semana cerrada (BR-08). Cada línea de pago con el sábado contado, si lo firmó en el celular, cuánto se le descontaría y si su falta ya está confirmada.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description La lista */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                saturday: string;
+                                nextWeek: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                } | null;
+                                editable: boolean;
+                                rows: {
+                                    payLineId: string;
+                                    workerId: string;
+                                    workerName: string;
+                                    alias: string | null;
+                                    position: string;
+                                    siteId: string;
+                                    siteName: string;
+                                    days: number;
+                                    signed: boolean;
+                                    weeklyWageCents: number | null;
+                                    discountCents: number | null;
+                                    confirmed: boolean;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana sigue abierta */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{id}/confirm-saturday": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar quién faltó el sábado
+         * @description Sprint 4 (BR-08). Las faltas confirmadas quedan exactamente como la lista enviada: a quien entra se le crea un ajuste en la semana siguiente (que se abre si hace falta) por los días del sábado al sueldo de la semana cerrada; a quien sale se le borra. Un sábado firmado no se confirma. No se puede cambiar si la semana siguiente ya cerró.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        absentPayLineIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description La lista actualizada */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                saturday: string;
+                                nextWeek: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                } | null;
+                                editable: boolean;
+                                rows: {
+                                    payLineId: string;
+                                    workerId: string;
+                                    workerName: string;
+                                    alias: string | null;
+                                    position: string;
+                                    siteId: string;
+                                    siteName: string;
+                                    days: number;
+                                    signed: boolean;
+                                    weeklyWageCents: number | null;
+                                    discountCents: number | null;
+                                    confirmed: boolean;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Otra persona confirmó la misma lista al mismo tiempo */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Semana abierta, semana siguiente cerrada o una persona que no aplica */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workers/search": {
         parameters: {
             query?: never;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
-import { Buildings, CalendarPlus, CaretLeft, CaretRight, Clock, DeviceMobile, Lock, UserCircle } from '@phosphor-icons/react';
+import { Buildings, CalendarPlus, CaretLeft, CaretRight, Clock, DeviceMobile, UserCircle } from '@phosphor-icons/react';
 import {
   Alert,
   AlertDescription,
@@ -24,6 +24,7 @@ import {
 } from 'rgf-ds';
 import { ApiError } from '@/lib/api-client';
 import { formatWeekRange } from '@/lib/format';
+import { WeekStatusBadge } from '@/features/weeks/week-status-badge';
 import { BUSINESS_TIME_ZONE, mondayOf, shiftWeek, todayInMexico } from '@/lib/week';
 import { useSites, useSupervisors } from '@/features/catalog/use-catalog';
 import { AttendanceGrid } from './attendance-grid';
@@ -246,13 +247,8 @@ function Chip({ icon, children, title }: { icon: ReactNode; children: ReactNode;
 }
 
 function WeekStatus({ week }: { week: Week }) {
-  if (week.status === 'closed') {
-    return (
-      <Chip icon={<Lock aria-hidden />} title="Las correcciones van como ajuste en la semana siguiente.">
-        <span className="font-medium text-foreground">Semana cerrada</span>
-      </Chip>
-    );
-  }
+  // Closed: the badge beside it says so.
+  if (week.status === 'closed') return null;
   if (week.pastCutoff) {
     return (
       <Chip icon={<Clock aria-hidden />} title="Lo que guardes ahora queda marcado como tardío.">
@@ -386,6 +382,7 @@ function SiteWeek({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
+        <WeekStatusBadge status={week.status} />
         <WeekStatus week={week} />
         {data.site.signatureCapture ? (
           <Chip

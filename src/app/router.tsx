@@ -10,6 +10,9 @@ import { WorkersPage } from '@/features/catalog/workers-page';
 import { AttendancePage } from '@/features/attendance/attendance-page';
 import { CheckInPage } from '@/features/check-in/check-in-page';
 import { LinksPage } from '@/features/links/links-page';
+import { WeeksPage } from '@/features/weeks/weeks-page';
+import { WeekPayrollPage } from '@/features/weeks/week-payroll-page';
+import { SaturdayPage } from '@/features/weeks/saturday-page';
 import { NotFoundPage } from './not-found-page';
 
 export const router = createBrowserRouter([
@@ -28,7 +31,9 @@ export const router = createBrowserRouter([
           { path: 'asistencia', element: <AttendancePage /> },
           { path: 'gastos', element: <PlaceholderPage title="Gastos" /> },
           { path: 'resumen', element: <PlaceholderPage title="Resumen" /> },
-          { path: 'semanas', element: <PlaceholderPage title="Semanas" /> },
+          { path: 'semanas', element: <WeeksPage /> },
+          { path: 'semanas/:id', element: <WeekPayrollPage /> },
+          { path: 'semanas/:id/sabado', element: <SaturdayPage /> },
           { path: 'links', element: <LinksPage /> },
         ],
       },
