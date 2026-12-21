@@ -68,7 +68,7 @@ export function useWorkerSearch(term: string) {
   return useQuery({
     queryKey: ['workers', 'search', trimmed],
     queryFn: () =>
-      apiFetch<SearchHit[]>(`/api/v1/workers/search?q=${encodeURIComponent(trimmed)}`),
+      apiFetch<SearchHit[]>(`/workers/search?q=${encodeURIComponent(trimmed)}`),
     enabled: trimmed.length >= MIN_SEARCH_LENGTH,
     // The same few names get typed again and again while somebody works through a list.
     staleTime: 30_000,
@@ -78,7 +78,7 @@ export function useWorkerSearch(term: string) {
 export function useWorkerCard(workerId: string | undefined) {
   return useQuery({
     queryKey: ['workers', workerId],
-    queryFn: () => apiFetch<WorkerCard>(`/api/v1/workers/${workerId}`),
+    queryFn: () => apiFetch<WorkerCard>(`/workers/${workerId}`),
     enabled: Boolean(workerId),
   });
 }
@@ -87,7 +87,7 @@ export function usePayLineWeek(payLineId: string | undefined, weekStart: string)
   return useQuery({
     queryKey: ['pay-lines', payLineId, 'week', weekStart],
     queryFn: () =>
-      apiFetch<DayAssignment[]>(`/api/v1/pay-lines/${payLineId}/week?weekStart=${weekStart}`),
+      apiFetch<DayAssignment[]>(`/pay-lines/${payLineId}/week?weekStart=${weekStart}`),
     enabled: Boolean(payLineId),
   });
 }
@@ -103,7 +103,7 @@ export function useCreateTransfer(workerId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: TransferInput) =>
-      apiFetch<{ id: string; reassignedDays: number }>('/api/v1/transfers', {
+      apiFetch<{ id: string; reassignedDays: number }>('/transfers', {
         method: 'POST',
         body: input,
       }),
@@ -128,7 +128,7 @@ export function useAuthorizeWage(workerId: string) {
   return useMutation({
     mutationFn: (input: WageInput) =>
       apiFetch<{ id: string; revision: number; corrects: { revision: number } | null }>(
-        '/api/v1/weekly-wages',
+        '/weekly-wages',
         { method: 'POST', body: input },
       ),
     onSuccess: () => {

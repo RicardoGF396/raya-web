@@ -21,7 +21,7 @@ export interface Site {
 export function useSites(includeInactive = false) {
   return useQuery({
     queryKey: ['sites', { includeInactive }],
-    queryFn: () => apiFetch<Site[]>(`/api/v1/sites?includeInactive=${includeInactive}`),
+    queryFn: () => apiFetch<Site[]>(`/sites?includeInactive=${includeInactive}`),
     staleTime: 60_000,
   });
 }
@@ -30,7 +30,7 @@ export function useSupervisors(includeInactive = false) {
   return useQuery({
     queryKey: ['supervisors', { includeInactive }],
     queryFn: () =>
-      apiFetch<Supervisor[]>(`/api/v1/supervisors?includeInactive=${includeInactive}`),
+      apiFetch<Supervisor[]>(`/supervisors?includeInactive=${includeInactive}`),
     staleTime: 60_000,
   });
 }
@@ -50,14 +50,14 @@ function useCatalogMutation<TInput>(
 
 export function useCreateSupervisor() {
   return useCatalogMutation<{ name: string }>(
-    (body) => apiFetch('/api/v1/supervisors', { method: 'POST', body }),
+    (body) => apiFetch('/supervisors', { method: 'POST', body }),
     ['supervisors'],
   );
 }
 
 export function useSetSupervisorActive() {
   return useCatalogMutation<{ id: string; active: boolean }>(
-    ({ id, active }) => apiFetch(`/api/v1/supervisors/${id}`, { method: 'PATCH', body: { active } }),
+    ({ id, active }) => apiFetch(`/supervisors/${id}`, { method: 'PATCH', body: { active } }),
     ['supervisors', 'sites'],
   );
 }
@@ -70,14 +70,14 @@ export interface CreateSiteInput {
 
 export function useCreateSite() {
   return useCatalogMutation<CreateSiteInput>(
-    (body) => apiFetch('/api/v1/sites', { method: 'POST', body }),
+    (body) => apiFetch('/sites', { method: 'POST', body }),
     ['sites'],
   );
 }
 
 export function useUpdateSite() {
   return useCatalogMutation<{ id: string } & Partial<CreateSiteInput> & { active?: boolean }>(
-    ({ id, ...body }) => apiFetch(`/api/v1/sites/${id}`, { method: 'PATCH', body }),
+    ({ id, ...body }) => apiFetch(`/sites/${id}`, { method: 'PATCH', body }),
     ['sites'],
   );
 }
@@ -99,7 +99,7 @@ export function useCreateWorker() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: CreateWorkerInput) =>
-      apiFetch<CreateWorkerResult>('/api/v1/workers', { method: 'POST', body }),
+      apiFetch<CreateWorkerResult>('/workers', { method: 'POST', body }),
     onSuccess: (result) => {
       // Near-matches came back instead of an alta: nothing changed, so nothing to refetch.
       if (result.worker) void queryClient.invalidateQueries({ queryKey: ['workers'] });
@@ -109,7 +109,7 @@ export function useCreateWorker() {
 
 export function useSetWorkerActive() {
   return useCatalogMutation<{ id: string; active: boolean }>(
-    ({ id, active }) => apiFetch(`/api/v1/workers/${id}`, { method: 'PATCH', body: { active } }),
+    ({ id, active }) => apiFetch(`/workers/${id}`, { method: 'PATCH', body: { active } }),
     ['workers'],
   );
 }

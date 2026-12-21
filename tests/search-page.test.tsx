@@ -65,7 +65,7 @@ describe('SearchPage', () => {
     await user.type(screen.getByRole('searchbox'), 'perez');
 
     await waitFor(() =>
-      expect(apiFetch).toHaveBeenCalledWith('/api/v1/workers/search?q=perez'),
+      expect(apiFetch).toHaveBeenCalledWith('/workers/search?q=perez'),
     );
   });
 
