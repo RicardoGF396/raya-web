@@ -26,12 +26,12 @@ const apiTypes = Object.values(
   }) as Record<string, string>,
 ).join('');
 
-/// The literal passed to apiFetch, with template holes turned into the {id} the document uses.
+/// The literal passed to apiFetch or apiDownload, with template holes turned into {id}.
 function calledPaths(): Array<{ file: string; path: string }> {
   const found: Array<{ file: string; path: string }> = [];
 
   for (const [file, source] of Object.entries(sources)) {
-    for (const match of source.matchAll(/apiFetch(?:<[^>]*>)?\(\s*[`'"]([^`'"]+)[`'"]/g)) {
+    for (const match of source.matchAll(/api(?:Fetch|Download)(?:<[^>]*>)?\(\s*[`'"]([^`'"]+)[`'"]/g)) {
       const path = match[1]!.replace(/\$\{[^}]*\}/g, '{id}').split('?')[0]!;
       found.push({ file: file.replace('../', ''), path });
     }
@@ -47,8 +47,10 @@ describe('API paths', () => {
   });
 
   it.each(called)('$path is served by the API ($file)', ({ path }) => {
-    // The base URL carries the prefix, so the hook writes what follows it.
-    expect(apiTypes).toContain(`"/api/v1${path}"`);
+    // The base URL carries the prefix, so the hook writes what follows it. A hole matches any
+    // parameter the document names ({id}, {type}, …).
+    const escaped = `"/api/v1${path}"`.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+    expect(apiTypes).toMatch(new RegExp(escaped.replace(/\{id\}/g, '\\{[A-Za-z]+\\}')));
   });
 
   it('never writes the prefix the base URL already carries', () => {

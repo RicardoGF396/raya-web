@@ -3083,6 +3083,281 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/weeks/{id}/reports/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Los datos de un reporte impreso de la semana
+         * @description Sprint 6. `summary`: resumen por residente (obras numeradas con su costo, acuerdos con su estado y total general; solo los autorizados suman, BR-14) y el total de todos. `site-payroll`: nómina por obra con el valor de cada día. `envelopes`: un sobre por persona redondeado al peso (BR-15) y los reembolsos en sobre aparte; suman el efectivo a retirar (BR-13). `attendance`: asistencia por obra sin sueldos. Si la semana está cerrada, los montos son los guardados al cierre (BR-09).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    type: "summary" | "site-payroll" | "envelopes" | "attendance";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description El reporte */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @constant */
+                                type: "summary";
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                /** @enum {string} */
+                                source: "live" | "closure";
+                                closedAt: string | null;
+                                generatedAt: string;
+                                supervisors: {
+                                    supervisorId: string | null;
+                                    supervisorName: string | null;
+                                    sites: {
+                                        number: number;
+                                        siteId: string | null;
+                                        siteName: string | null;
+                                        costCents: number;
+                                    }[];
+                                    sitesCents: number;
+                                    agreements: {
+                                        agreementId: string;
+                                        supervisorId: string;
+                                        supervisorName: string;
+                                        description: string;
+                                        beneficiary: string | null;
+                                        amountCents: number;
+                                        /** @enum {string} */
+                                        status: "pending" | "approved" | "rejected";
+                                    }[];
+                                    approvedAgreementsCents: number;
+                                    totalCents: number;
+                                }[];
+                                totalCents: number;
+                            } | {
+                                /** @constant */
+                                type: "site-payroll";
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                /** @enum {string} */
+                                source: "live" | "closure";
+                                closedAt: string | null;
+                                generatedAt: string;
+                                dates: string[];
+                                sites: {
+                                    siteId: string | null;
+                                    siteName: string | null;
+                                    supervisorName: string | null;
+                                    rows: {
+                                        workerName: string;
+                                        alias: string | null;
+                                        position: string;
+                                        days: (number | null)[];
+                                        totalDays: number;
+                                        weeklyWageCents: number | null;
+                                        wageCents: number;
+                                        overtimeCents: number;
+                                        payItemsCents: number;
+                                        adjustmentsCents: number;
+                                        totalCents: number;
+                                    }[];
+                                    expenses: {
+                                        referenceNumber: string;
+                                        category: string;
+                                        description: string | null;
+                                        amountCents: number;
+                                        paymentMethod: string;
+                                    }[];
+                                    payrollCents: number;
+                                    expensesCents: number;
+                                    costCents: number;
+                                }[];
+                            } | {
+                                /** @constant */
+                                type: "envelopes";
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                /** @enum {string} */
+                                source: "live" | "closure";
+                                closedAt: string | null;
+                                generatedAt: string;
+                                envelopes: {
+                                    workerId: string;
+                                    workerName: string;
+                                    alias: string | null;
+                                    siteId: string | null;
+                                    siteName: string | null;
+                                    envelopeCents: number;
+                                }[];
+                                reimbursements: {
+                                    paidBy: string;
+                                    amountCents: number;
+                                    expenses: number;
+                                }[];
+                                envelopesCents: number;
+                                reimbursementsCents: number;
+                                cashToWithdrawCents: number;
+                                payrollCashToWithdrawCents: number;
+                            } | {
+                                /** @constant */
+                                type: "attendance";
+                                week: {
+                                    id: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    cutoffAt: string;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                    pastCutoff: boolean;
+                                };
+                                /** @enum {string} */
+                                source: "live" | "closure";
+                                closedAt: string | null;
+                                generatedAt: string;
+                                dates: string[];
+                                sites: {
+                                    siteId: string;
+                                    siteName: string;
+                                    supervisorName: string | null;
+                                    rows: {
+                                        workerName: string;
+                                        alias: string | null;
+                                        position: string;
+                                        days: {
+                                            value: number | null;
+                                            punchIn: string | null;
+                                            punchOut: string | null;
+                                            signed: boolean;
+                                        }[];
+                                        totalDays: number;
+                                    }[];
+                                    transfers: {
+                                        date: string;
+                                        workerName: string;
+                                        position: string;
+                                        fromSiteName: string | null;
+                                        toSiteName: string;
+                                        reason: string | null;
+                                    }[];
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * La semana en Excel
+         * @description Sprint 6. Un .xlsx con el resumen general, la hoja Resumen de cada residente (número, obra y total; acuerdos con su estado; total general) y una pestaña por obra con la nómina y los gastos. Mismas cifras que los PDF.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description El archivo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workers/search": {
         parameters: {
             query?: never;
