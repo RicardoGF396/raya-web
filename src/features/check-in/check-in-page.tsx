@@ -259,7 +259,7 @@ export function CheckInPage() {
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-background">
-      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 p-4 pt-[max(1rem,env(safe-area-inset-top))]">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[620px] flex-col gap-4 p-2 pt-[max(1rem,env(safe-area-inset-top))]">
         {children}
       </main>
     </div>
