@@ -67,8 +67,7 @@ export function useWorkerSearch(term: string) {
   const trimmed = term.trim();
   return useQuery({
     queryKey: ['workers', 'search', trimmed],
-    queryFn: () =>
-      apiFetch<SearchHit[]>(`/workers/search?q=${encodeURIComponent(trimmed)}`),
+    queryFn: () => apiFetch<SearchHit[]>(`/workers/search?q=${encodeURIComponent(trimmed)}`),
     enabled: trimmed.length >= MIN_SEARCH_LENGTH,
     // The same few names get typed again and again while somebody works through a list.
     staleTime: 30_000,
@@ -86,8 +85,7 @@ export function useWorkerCard(workerId: string | undefined) {
 export function usePayLineWeek(payLineId: string | undefined, weekStart: string) {
   return useQuery({
     queryKey: ['pay-lines', payLineId, 'week', weekStart],
-    queryFn: () =>
-      apiFetch<DayAssignment[]>(`/pay-lines/${payLineId}/week?weekStart=${weekStart}`),
+    queryFn: () => apiFetch<DayAssignment[]>(`/pay-lines/${payLineId}/week?weekStart=${weekStart}`),
     enabled: Boolean(payLineId),
   });
 }
@@ -111,6 +109,7 @@ export function useCreateTransfer(workerId: string) {
       void queryClient.invalidateQueries({ queryKey: ['workers', workerId] });
       void queryClient.invalidateQueries({ queryKey: ['pay-lines'] });
       void queryClient.invalidateQueries({ queryKey: ['workers', 'search'] });
+      void queryClient.invalidateQueries({ queryKey: ['workers', 'list'] });
     },
   });
 }
@@ -134,6 +133,7 @@ export function useAuthorizeWage(workerId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['workers', workerId] });
       void queryClient.invalidateQueries({ queryKey: ['workers', 'search'] });
+      void queryClient.invalidateQueries({ queryKey: ['workers', 'list'] });
     },
   });
 }

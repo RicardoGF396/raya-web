@@ -657,6 +657,220 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/weeks/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Avance de la asistencia por obra
+         * @description Cada obra activa con su gente, sus pendientes (firmas sin salida BR-18, conflictos BR-03, personas sin sueldo BR-06) y si alguien ya la revisó. Una revisión deja de contar en cuanto cambia algo de esa obra en la semana.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    supervisorId?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Las obras, por nombre */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                site: {
+                                    id: string;
+                                    name: string;
+                                    signatureCapture: boolean;
+                                    supervisor: {
+                                        id: string;
+                                        name: string;
+                                    } | null;
+                                };
+                                people: number;
+                                openPunches: number;
+                                conflicts: number;
+                                missingWage: number;
+                                /** @enum {string} */
+                                status: "reviewed" | "issues" | "unreviewed";
+                                reviewedAt: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weeks/{id}/sites/{siteId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marcar la asistencia de una obra como revisada
+         * @description Queda en el historial (BR-16). Una semana cerrada no se toca (BR-09).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    siteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Revisada */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                reviewedAt: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana o la obra */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Semana cerrada */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        /**
+         * Quitar la marca de revisada
+         * @description La obra vuelve a la lista de pendientes. Queda en el historial (BR-16).
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    siteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sin marca */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @constant */
+                                removed: true;
+                            };
+                        };
+                    };
+                };
+                /** @description No existe la semana */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Semana cerrada */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/access-links": {
         parameters: {
             query?: never;
@@ -696,6 +910,7 @@ export interface paths {
                                     id: string;
                                     name: string;
                                 }[];
+                                viewable: boolean;
                             }[];
                         };
                     };
@@ -705,7 +920,7 @@ export interface paths {
         put?: never;
         /**
          * Crear un link de captura
-         * @description Sprint 3B. El de un encargado da acceso a una obra; el de un residente, a una o más. Solo obras con captura en celular. El token se devuelve una sola vez: en la base queda su hash.
+         * @description Sprint 3B. El de un encargado da acceso a una obra; el de un residente, a una o más. Solo obras con captura en celular. En la base quedan el hash del token y el token cifrado, para volver a verlo.
          */
         post: {
             parameters: {
@@ -745,6 +960,7 @@ export interface paths {
                                         id: string;
                                         name: string;
                                     }[];
+                                    viewable: boolean;
                                 };
                                 token: string;
                             };
@@ -832,12 +1048,177 @@ export interface paths {
                                     id: string;
                                     name: string;
                                 }[];
+                                viewable: boolean;
                             };
                         };
                     };
                 };
                 /** @description No existe el link */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access-links/{id}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Volver a ver un link de captura
+         * @description El token se guarda cifrado con una llave que solo tiene la API. Los links creados antes no se pueden ver: se regeneran.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description El token */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                token: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No existe el link */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Desactivado, o creado antes de poder guardarse */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access-links/{id}/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Regenerar un link de captura
+         * @description Misma persona y obras, dirección nueva. La anterior deja de funcionar de inmediato (BR-16).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description El link y su token nuevo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                link: {
+                                    id: string;
+                                    holderName: string;
+                                    /** @enum {string} */
+                                    role: "foreman" | "supervisor";
+                                    active: boolean;
+                                    lastUsedAt: string | null;
+                                    createdAt: string;
+                                    sites: {
+                                        id: string;
+                                        name: string;
+                                    }[];
+                                    viewable: boolean;
+                                };
+                                token: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No existe el link */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Desactivado */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1275,99 +1656,6 @@ export interface paths {
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/check-in/workers/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Buscar a alguien que no está en la lista
-         * @description Sprint 3B. Solo nombre y puesto.
-         */
-        get: {
-            parameters: {
-                query: {
-                    q: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Coincidencias */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: {
-                                payLineId: string;
-                                workerName: string;
-                                alias: string | null;
-                                position: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Sin token o token inválido */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                code: string;
-                                message: string;
-                                details?: unknown;
-                            };
-                        };
-                    };
-                };
-                /** @description Link desactivado u obra fuera del link */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                code: string;
-                                message: string;
-                                details?: unknown;
-                            };
-                        };
-                    };
-                };
-                /** @description Demasiadas peticiones con este link */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                code: string;
-                                message: string;
-                                details?: unknown;
-                            };
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3430,6 +3718,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista de trabajadores, por páginas
+         * @description La tabla de Trabajadores. Pagina y filtra en el servidor: por nombre (sin acentos ni mayúsculas), estado, obra, residente y quién no tiene sueldo todavía (BR-06). Ordena por nombre.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    q?: string;
+                    status?: "active" | "inactive" | "all";
+                    siteId?: string;
+                    supervisorId?: string;
+                    missingWage?: "true" | "false";
+                    sort?: "name" | "-name";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Una página de la lista y el total que coincide */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                items: {
+                                    id: string;
+                                    fullName: string;
+                                    alias: string | null;
+                                    active: boolean;
+                                    payLines: {
+                                        id: string;
+                                        position: string;
+                                        weeklyWageCents: number | null;
+                                        siteName: string | null;
+                                        supervisorName: string | null;
+                                    }[];
+                                    contractReceived: boolean;
+                                }[];
+                                total: number;
+                                page: number;
+                                pageSize: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Filtros inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Sin sesión */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Dar de alta a un trabajador
+         * @description Sprint 2. Si hay nombres parecidos no lo da de alta: devuelve los candidatos para que una persona decida, porque en una obra hay homónimos de verdad. Reenvía con ignoreSimilar para confirmar que es otra persona.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        fullName: string;
+                        alias?: string | null;
+                        position: string;
+                        /** Format: uuid */
+                        siteId?: string | null;
+                        ignoreSimilar?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Hay nombres parecidos; nadie fue dado de alta todavía */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                worker: {
+                                    id: string;
+                                    fullName: string;
+                                } | null;
+                                similar: {
+                                    id: string;
+                                    fullName: string;
+                                    similarity: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Dado de alta */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                worker: {
+                                    id: string;
+                                    fullName: string;
+                                } | null;
+                                similar: {
+                                    id: string;
+                                    fullName: string;
+                                    similarity: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Ya existe alguien con ese mismo nombre */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workers/{id}": {
         parameters: {
             query?: never;
@@ -3519,8 +3987,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Dar de alta o de baja a un trabajador
-         * @description Sprint 2. Una baja desactiva a la persona y sus líneas de pago; nada se borra.
+         * Editar nombre, contrato o estado de un trabajador
+         * @description Sprint 2. Una baja desactiva a la persona y sus líneas de pago; nada se borra. Puesto, obra y sueldo no se editan aquí: cambian con un movimiento (BR-05) o un sueldo autorizado (BR-06).
          */
         patch: {
             parameters: {
@@ -3534,7 +4002,9 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        active: boolean;
+                        fullName?: string;
+                        contractReceived?: boolean;
+                        active?: boolean;
                     };
                 };
             };
@@ -3550,12 +4020,28 @@ export interface paths {
                                 id: string;
                                 fullName: string;
                                 active: boolean;
+                                contractReceived: boolean;
                             };
                         };
                     };
                 };
                 /** @description No existe */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Ya hay alguien con ese nombre */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3925,8 +4411,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Dar de alta o de baja un residente
-         * @description Sprint 2. Una baja desactiva; nada se borra, porque hay nómina colgando (BR-16).
+         * Cambiar el nombre de un residente, o darlo de alta o de baja
+         * @description Sprint 2. Una baja desactiva; nada se borra, porque hay nómina colgando (BR-16). El nombre se edita desde la tabla de Residentes y sigue siendo único.
          */
         patch: {
             parameters: {
@@ -3940,7 +4426,8 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        active: boolean;
+                        name?: string;
+                        active?: boolean;
                     };
                 };
             };
@@ -4177,19 +4664,46 @@ export interface paths {
         };
         trace?: never;
     };
-    "/api/v1/workers": {
+    "/api/v1/positions": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
         /**
-         * Dar de alta a un trabajador
-         * @description Sprint 2. Si hay nombres parecidos no lo da de alta: devuelve los candidatos para que una persona decida, porque en una obra hay homónimos de verdad. Reenvía con ignoreSimilar para confirmar que es otra persona.
+         * Puestos
+         * @description El catálogo que ofrece el selector de puesto, con cuántas personas tienen cada uno.
          */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Los puestos, por nombre */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                name: string;
+                                people: number;
+                                payLines: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Crear un puesto */
         post: {
             parameters: {
                 query?: never;
@@ -4200,38 +4714,12 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        fullName: string;
-                        alias?: string | null;
-                        position: string;
-                        /** Format: uuid */
-                        siteId?: string | null;
-                        ignoreSimilar?: boolean;
+                        name: string;
                     };
                 };
             };
             responses: {
-                /** @description Hay nombres parecidos; nadie fue dado de alta todavía */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: {
-                                worker: {
-                                    id: string;
-                                    fullName: string;
-                                } | null;
-                                similar: {
-                                    id: string;
-                                    fullName: string;
-                                    similarity: number;
-                                }[];
-                            };
-                        };
-                    };
-                };
-                /** @description Dado de alta */
+                /** @description Puesto creado */
                 201: {
                     headers: {
                         [name: string]: unknown;
@@ -4239,20 +4727,15 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: {
-                                worker: {
-                                    id: string;
-                                    fullName: string;
-                                } | null;
-                                similar: {
-                                    id: string;
-                                    fullName: string;
-                                    similarity: number;
-                                }[];
+                                id: string;
+                                name: string;
+                                people: number;
+                                payLines: number;
                             };
                         };
                     };
                 };
-                /** @description Ya existe alguien con ese mismo nombre */
+                /** @description Ya existe, escrito igual o con otros acentos o mayúsculas */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -4269,6 +4752,204 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/positions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Eliminar un puesto
+         * @description Solo mientras nadie lo tenga; con personas se puede renombrar, no eliminar.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Eliminado */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @constant */
+                                deleted: true;
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Alguien lo tiene */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Renombrar un puesto
+         * @description Cambia el nombre aquí y en cada línea de pago que lo tiene, en una sola transacción (BR-16).
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Puesto renombrado */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                name: string;
+                                people: number;
+                                payLines: number;
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Ya existe otro puesto con ese nombre */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Espacio usado del plan
+         * @description Cuánto ocupan la base de datos y los archivos (firmas) frente a los límites del plan de Supabase, para avisar antes de llegar a ellos.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description El uso */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @enum {string} */
+                                plan: "free" | "pro";
+                                database: {
+                                    usedBytes: number;
+                                    limitBytes: number;
+                                };
+                                storage: {
+                                    usedBytes: number;
+                                    limitBytes: number;
+                                    files: number;
+                                };
+                                measuredAt: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;

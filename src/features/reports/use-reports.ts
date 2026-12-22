@@ -34,13 +34,18 @@ export const REPORTS: Array<{ type: ReportType; title: string; description: stri
 export const isReportType = (value: string | undefined): value is ReportType =>
   REPORTS.some((report) => report.type === value);
 
-export function useWeekReport(weekId: string, type: ReportType) {
+/// A printout is a snapshot, generated once and not refreshed under the reader. On screen, in the
+/// Resumen tabs, the same figures follow what changes elsewhere, like every other table.
+export function useWeekReport(
+  weekId: string | undefined,
+  type: ReportType,
+  { live = false }: { live?: boolean } = {},
+) {
   return useQuery({
     queryKey: ['weeks', weekId, 'report', type],
     queryFn: () => apiFetch<Report>(`/weeks/${weekId}/reports/${type}`),
-    // A printout is a snapshot: generated now, not refreshed under the reader.
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
+    enabled: Boolean(weekId),
+    ...(live ? {} : { staleTime: Infinity, refetchOnWindowFocus: false }),
   });
 }
 

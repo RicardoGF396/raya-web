@@ -1,6 +1,20 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { Buildings, CalendarDots, CaretDown, CaretRight, ClipboardText, FileText, Handshake, HardHat, LinkSimple, MagnifyingGlass, Receipt, SignOut, Users } from '@phosphor-icons/react';
+import {
+  Buildings,
+  CalendarDots,
+  CaretDown,
+  CaretRight,
+  ClipboardText,
+  FileText,
+  Handshake,
+  HardHat,
+  LinkSimple,
+  MagnifyingGlass,
+  Receipt,
+  SignOut,
+  Users,
+} from '@phosphor-icons/react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,6 +23,7 @@ import {
   DropdownMenuTrigger,
   Kbd,
 } from 'rgf-ds';
+import { PlanUsage } from '@/features/usage/plan-usage';
 import { useAuth } from '@/features/auth/auth-context';
 import { AccountSummary } from '@/features/health/account-summary';
 import { RayaMark } from '@/components/raya-mark';
@@ -34,6 +49,10 @@ const RECORDS = [
 ] as const;
 
 const ALL = [...PRIMARY, ...RECORDS, ...ADMIN];
+
+// Records wear the brand tile, everything else the plain glyph. The sidebar and the topbar read
+// this same set, so an entry cannot end up with one treatment in one place and another elsewhere.
+const RECORD_PATHS: ReadonlySet<string> = new Set(RECORDS.map((item) => item.to));
 
 function SectionHeader({
   label,
@@ -63,7 +82,12 @@ function SectionHeader({
   );
 }
 
-function NavItem({ to, label, icon: Icon, tile = false }: (typeof ALL)[number] & { tile?: boolean }) {
+function NavItem({
+  to,
+  label,
+  icon: Icon,
+  tile = false,
+}: (typeof ALL)[number] & { tile?: boolean }) {
   return (
     <NavLink
       to={to}
@@ -142,7 +166,7 @@ export function AppShell() {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-white">
-      <aside className="hidden w-[18rem] shrink-0 flex-col bg-[#FBFBFB] border border-r border-[#EEEFF1] md:flex">
+      <aside className="hidden w-[18rem] shrink-0 flex-col overflow-y-auto bg-[#FFFFFF] border border-r md:flex">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -205,15 +229,30 @@ export function AppShell() {
             <NavItem key={item.to} {...item} />
           ))}
         </nav>
+
+        <div className="mt-auto border-t border-border">
+          <PlanUsage />
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
           {current ? (
-            <span className="text-[0.8rem] font-medium text-muted-foreground">{current.label}</span>
+            <>
+              {RECORD_PATHS.has(current.to) ? (
+                <RecordIcon icon={current.icon} />
+              ) : (
+                <current.icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              )}
+              <span className="text-[0.875rem] font-medium text-slate-900 truncate">
+                {current.label}
+              </span>
+            </>
           ) : null}
         </header>
-        <main className="flex-1 overflow-auto p-6">
+        {/* A flex column, so a page can claim the height it was given with `flex-1` — a loading
+            or empty state centres in the screen instead of clinging to the top left. */}
+        <main className="flex min-h-0 flex-1 flex-col overflow-auto bg-background">
           <Outlet />
         </main>
       </div>

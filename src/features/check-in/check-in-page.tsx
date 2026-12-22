@@ -1,22 +1,18 @@
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
-import { CheckCircle, LinkBreak, SignIn, SignOut, UserPlus } from '@phosphor-icons/react';
+import { CaretDown, CheckCircle, LinkBreak } from '@phosphor-icons/react';
 import {
   Alert,
   AlertDescription,
-  Badge,
   Button,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemTitle,
   Select,
   SelectContent,
   SelectItem,
@@ -25,9 +21,11 @@ import {
   Skeleton,
   toast,
 } from 'rgf-ds';
+import { cn } from '@/lib/cn';
+import { ProgressRing } from '@/components/progress-ring';
+import { RayaMark } from '@/components/raya-mark';
 import { ApiError } from '@/lib/api-client';
 import { formatClock, formatDate } from '@/lib/format';
-import { AddPersonSheet } from './add-person-sheet';
 import { SignSheet, type SignTarget } from './sign-sheet';
 import { useCheckInToday, usePunch, type CheckInPerson } from './use-check-in';
 
@@ -45,7 +43,6 @@ export function CheckInPage() {
 
   const [target, setTarget] = useState<SignTarget | null>(null);
   const [punchError, setPunchError] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
 
   if (today.isPending) {
     return (
@@ -66,9 +63,11 @@ export function CheckInPage() {
             <EmptyMedia variant="icon">
               <LinkBreak aria-hidden />
             </EmptyMedia>
-            <EmptyTitle>{dead ? 'Este link ya no funciona' : 'No pudimos cargar la lista'}</EmptyTitle>
+            <EmptyTitle>
+              {dead ? 'Este link ya no funciona' : 'No pudimos cargar la lista'}
+            </EmptyTitle>
             <EmptyDescription>
-              {dead ? 'Pídele a Normis un link nuevo.' : error.message}
+              {dead ? 'Pídele al administrador un link nuevo.' : error.message}
             </EmptyDescription>
           </EmptyHeader>
           {!dead ? (
@@ -83,10 +82,11 @@ export function CheckInPage() {
 
   const data = today.data;
   const site = data.site;
-  const inside = data.people.filter((person) => person.status === 'in').length;
   const out = data.people.filter((person) => person.status === 'out').length;
 
-  const open = (person: Pick<CheckInPerson, 'payLineId' | 'workerName' | 'position' | 'status'>) => {
+  const open = (
+    person: Pick<CheckInPerson, 'payLineId' | 'workerName' | 'position' | 'status'>,
+  ) => {
     if (person.status === 'out') return;
     setPunchError(null);
     setTarget({
@@ -138,90 +138,108 @@ export function CheckInPage() {
     );
   };
 
+  // The day's work, split the way the list is read: who still owes a signature, and who is done.
+  // Somebody inside is mid-day and the next thing they do is leave, so they sort first and carry
+  // the emphasis; somebody with nothing yet is waiting to arrive.
+  const pending = data.people.filter((person) => person.status !== 'out');
+  const done = data.people.filter((person) => person.status === 'out');
+  const ordered = [
+    ...pending.filter((person) => person.status === 'in'),
+    ...pending.filter((person) => person.status === 'none'),
+  ];
+
   return (
     <Frame>
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm text-muted-foreground first-letter:uppercase">{formatDate(data.date)}</span>
-          {data.sites.length > 1 ? (
-            <Select
-              items={data.sites.map((option) => ({ value: option.id, label: option.name }))}
-              value={site?.id ?? null}
-              onValueChange={(value) => value && setParams({ obra: String(value) }, { replace: true })}
-            >
-              <SelectTrigger aria-label="Obra" className="h-12 w-full text-lg font-semibold">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {data.sites.map((option) => (
-                  <SelectItem key={option.id} value={option.id} className="py-3 text-base">
-                    {option.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <h1 className="text-xl font-semibold">{site?.name ?? 'Sin obras'}</h1>
-          )}
-          <span className="text-sm text-muted-foreground">Captura: {data.holderName}</span>
+      <section className="flex flex-col gap-1 rounded-2xl bg-card p-3 ring-1 ring-border">
+        <div className="flex items-center gap-2 px-2 pt-1 pb-2">
+          <RayaMark size={22} />
+          <span className="font-semibold">Raya</span>
+          <span className="ml-auto text-sm text-muted-foreground first-letter:uppercase">
+            {formatDate(data.date)}
+          </span>
         </div>
-        {site ? (
-          <div className="grid grid-cols-3 gap-2 text-center" aria-label="Resumen del día">
-            <Count label="Sin registro" value={data.people.length - inside - out} />
-            <Count label="Dentro" value={inside} />
-            <Count label="Salieron" value={out} />
+
+        <header className="flex items-center gap-3 px-2 pb-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            {data.sites.length > 1 ? (
+              <Select
+                items={data.sites.map((option) => ({ value: option.id, label: option.name }))}
+                value={site?.id ?? null}
+                onValueChange={(value) =>
+                  value && setParams({ obra: String(value) }, { replace: true })
+                }
+              >
+                <SelectTrigger aria-label="Obra" className="h-11 w-full text-lg font-semibold">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {data.sites.map((option) => (
+                    <SelectItem key={option.id} value={option.id} className="py-3 text-base">
+                      {option.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <h1 className="truncate text-lg font-semibold">{site?.name ?? 'Sin obras'}</h1>
+            )}
+            <p className="text-sm text-muted-foreground">
+              {site
+                ? `${out} de ${data.people.length} ya salieron · Captura: ${data.holderName}`
+                : `Captura: ${data.holderName}`}
+            </p>
           </div>
-        ) : null}
-      </header>
+          {site ? (
+            <ProgressRing
+              value={out}
+              max={data.people.length}
+              label={`${out} de ${data.people.length} ya salieron`}
+            />
+          ) : null}
+        </header>
 
-      {!site ? (
-        <Alert>
-          <AlertDescription>Este link no tiene obras con captura en celular. Avísale a Normis.</AlertDescription>
-        </Alert>
-      ) : data.people.length === 0 ? (
-        <Empty className="flex-1">
-          <EmptyHeader>
-            <EmptyTitle>No hay nadie en la lista de hoy</EmptyTitle>
-            <EmptyDescription>Agrega a quien haya llegado a trabajar.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <ItemGroup className="gap-2">
-          {data.people.map((person) => (
-            <Item
-              key={person.payLineId}
-              variant="outline"
-              render={
-                <button
-                  type="button"
-                  disabled={person.status === 'out'}
-                  onClick={() => open(person)}
-                  aria-label={`${person.workerName}: ${statusLabel(person)}`}
-                />
-              }
-              className="min-h-16 w-full text-left disabled:opacity-60"
-            >
-              <ItemContent>
-                <ItemTitle className="text-base">{person.workerName}</ItemTitle>
-                <ItemDescription>
-                  {person.position}
-                  {person.addedOnSite ? ' · Agregado hoy' : ''}
-                </ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <StatusBadge person={person} />
-              </ItemActions>
-            </Item>
-          ))}
-        </ItemGroup>
-      )}
+        {!site ? (
+          <Alert>
+            <AlertDescription>
+              Este link no tiene obras con captura en celular. Avísale a Normis.
+            </AlertDescription>
+          </Alert>
+        ) : data.people.length === 0 ? (
+          <Empty className="py-10">
+            <EmptyHeader>
+              <EmptyTitle>No hay nadie en la lista de hoy</EmptyTitle>
+              <EmptyDescription>Agrega a quien haya llegado a trabajar.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <>
+            {ordered.map((person) => (
+              <PendingRow key={person.payLineId} person={person} onOpen={() => open(person)} />
+            ))}
 
-      {site ? (
-        <Button variant="outline" className="h-14 text-base" onClick={() => setAdding(true)}>
-          <UserPlus aria-hidden />
-          Agregar a alguien
-        </Button>
-      ) : null}
+            {done.length > 0 ? (
+              <Collapsible defaultOpen>
+                <div className="mt-1 border-t border-border pt-1">
+                  {/* Base UI's Trigger already renders a button, and it carries `data-panel-open`
+                      while the panel is open — which is what turns the caret over. */}
+                  <CollapsibleTrigger className="group flex items-center gap-1.5 px-3 py-2.5 text-sm text-muted-foreground">
+                    Ya salieron ({done.length})
+                    <CaretDown
+                      aria-hidden
+                      className="size-4 transition-transform group-data-[panel-open]:rotate-180"
+                    />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    {done.map((person) => (
+                      <DoneRow key={person.payLineId} person={person} />
+                    ))}
+                  </CollapsibleContent>
+                </div>
+              </Collapsible>
+            ) : null}
+          </>
+        )}
+      </section>
 
       <p className="pb-4 text-center text-xs text-muted-foreground">
         La firma se guarda solo para registrar la asistencia en la obra. No se guardan fotos.
@@ -238,17 +256,6 @@ export function CheckInPage() {
         }}
       />
 
-      <AddPersonSheet
-        token={token}
-        open={adding}
-        onOpenChange={setAdding}
-        onPick={(hit) => {
-          setAdding(false);
-          // Already on the list: their row decides whether this is an entry or an exit.
-          const listed = data.people.find((person) => person.payLineId === hit.payLineId);
-          open(listed ?? { ...hit, status: 'none' });
-        }}
-      />
     </Frame>
   );
 }
@@ -263,42 +270,76 @@ function Frame({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Count({ label, value }: { label: string; value: number }) {
+/**
+ * Someone who still owes a signature.
+ *
+ * The whole row is the button, and the pill on the right is a `span` that only looks like one. A
+ * real button inside a button is invalid, and the page is used with a thumb in the sun: the target
+ * should be the row, not a pill at the end of it.
+ */
+function PendingRow({ person, onOpen }: { person: CheckInPerson; onOpen: () => void }) {
+  const inside = person.status === 'in';
+
   return (
-    <div className="rounded-lg border border-border px-2 py-2">
-      <div className="text-xl font-semibold tabular-nums">{value}</div>
-      <div className="text-xs text-muted-foreground">{label}</div>
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${person.workerName}: ${statusLabel(person)}`}
+      className={cn(
+        'flex min-h-16 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
+        // Inside means the day is already running, so the row is filled: it is the one that still
+        // has something to happen today.
+        inside ? 'bg-muted hover:bg-muted/80' : 'hover:bg-muted/50',
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'size-5 shrink-0 rounded-full border-2',
+          inside ? 'border-primary' : 'border-dashed border-muted-foreground/40',
+        )}
+      />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-medium">{person.workerName}</span>
+        <span className="truncate text-sm text-muted-foreground">
+          {inside ? `Entró ${formatClock(person.inAt!)}` : person.position}
+          {person.addedOnSite ? ' · Agregado hoy' : ''}
+        </span>
+      </span>
+      <span
+        aria-hidden
+        className={cn(
+          'shrink-0 rounded-full px-4 py-2 text-sm font-medium',
+          inside ? 'bg-foreground text-background' : 'border border-border bg-card text-foreground',
+        )}
+      >
+        {inside ? 'Salida' : 'Entrada'}
+      </span>
+    </button>
+  );
+}
+
+/// Someone whose day is closed. There is no action: an exit cannot be taken back from the phone.
+function DoneRow({ person }: { person: CheckInPerson }) {
+  return (
+    <div className="flex min-h-14 items-center gap-3 px-3 py-2.5">
+      <CheckCircle aria-hidden weight="fill" className="size-5 shrink-0 text-success" />
+      <span className="min-w-0 flex-1 truncate font-medium">{person.workerName}</span>
+      {/* Worth keeping once the day is closed: it says this person was not on the official list,
+          which is what Normis has to reconcile later. */}
+      {person.addedOnSite ? (
+        <span className="shrink-0 text-xs text-muted-foreground">Agregado hoy</span>
+      ) : null}
+      <span className="shrink-0 text-sm text-muted-foreground">
+        Salió {formatClock(person.outAt!)}
+      </span>
     </div>
   );
 }
 
 function statusLabel(person: CheckInPerson): string {
   if (person.status === 'out') return `salió a las ${formatClock(person.outAt!)}`;
-  if (person.status === 'in') return `dentro desde las ${formatClock(person.inAt!)}, toca para firmar su salida`;
+  if (person.status === 'in')
+    return `dentro desde las ${formatClock(person.inAt!)}, toca para firmar su salida`;
   return 'sin registro, toca para firmar su entrada';
-}
-
-function StatusBadge({ person }: { person: CheckInPerson }) {
-  if (person.status === 'out') {
-    return (
-      <Badge variant="secondary" className="gap-1 text-sm">
-        <CheckCircle aria-hidden weight="fill" />
-        Salió {formatClock(person.outAt!)}
-      </Badge>
-    );
-  }
-  if (person.status === 'in') {
-    return (
-      <Badge className="gap-1 text-sm">
-        <SignOut aria-hidden />
-        Dentro {formatClock(person.inAt!)}
-      </Badge>
-    );
-  }
-  return (
-    <Badge variant="outline" className="gap-1 text-sm">
-      <SignIn aria-hidden />
-      Entrada
-    </Badge>
-  );
 }

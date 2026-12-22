@@ -103,7 +103,7 @@ export const SignatureCanvas = forwardRef<SignatureCanvasHandle, SignatureCanvas
     <canvas
       ref={canvasRef}
       aria-label="Área para firmar"
-      className={cn('block size-full touch-none rounded-xl bg-white', className)}
+      className={cn('block size-full touch-none rounded-xl bg-[#F8F8F8] border border-[#dad8d8]', className)}
     />
   );
 });

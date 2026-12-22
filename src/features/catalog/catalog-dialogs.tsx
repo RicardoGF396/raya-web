@@ -27,6 +27,7 @@ import {
   type CreateWorkerResult,
 } from './use-catalog';
 import { ApiError } from '@/lib/api-client';
+import { PositionPicker } from './position-picker';
 
 interface DialogProps {
   open: boolean;
@@ -230,7 +231,7 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
       return;
     }
     if (position.trim() === '') {
-      setFieldError('Escribe el puesto.');
+      setFieldError('Elige el puesto.');
       return;
     }
     setFieldError(null);
@@ -322,11 +323,7 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
 
           <Field>
             <FieldLabel htmlFor="worker-position">Puesto</FieldLabel>
-            <Input
-              id="worker-position"
-              value={position}
-              onChange={(event) => setPosition(event.target.value)}
-            />
+            <PositionPicker id="worker-position" value={position} onChange={setPosition} />
           </Field>
 
           <Field>

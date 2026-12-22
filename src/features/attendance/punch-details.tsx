@@ -51,8 +51,12 @@ export function PunchDetails({ cell }: { cell: MatrixCell }) {
       ) : (
         <span>Sin firma de salida: queda pendiente hasta que se resuelva (BR-18).</span>
       )}
-      {cell.conflict ? <span>Ya tiene asistencia en otra obra ese día; el día no se sumó (BR-03).</span> : null}
-      {cell.addedOnSite ? <span>Se agregó en obra: no estaba en la lista de esta obra.</span> : null}
+      {cell.conflict ? (
+        <span>Ya tiene asistencia en otra obra ese día; el día no se sumó (BR-03).</span>
+      ) : null}
+      {cell.addedOnSite ? (
+        <span>Se agregó en obra: no estaba en la lista de esta obra.</span>
+      ) : null}
     </div>
   );
 }

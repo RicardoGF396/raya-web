@@ -23,7 +23,8 @@ export function useWeek(monday: string) {
 export function useOpenWeek() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (monday: string) => apiFetch<OpenWeekResult>('/weeks', { method: 'POST', body: { date: monday } }),
+    mutationFn: (monday: string) =>
+      apiFetch<OpenWeekResult>('/weeks', { method: 'POST', body: { date: monday } }),
     onSuccess: (result) => {
       queryClient.setQueryData(['weeks', result.week.startsOn], result.week);
       void queryClient.invalidateQueries({ queryKey: ['attendance', result.week.id] });
@@ -46,5 +47,33 @@ export function useSaveAttendance(weekId: string | undefined) {
       apiFetch<SaveResult>(`/weeks/${weekId}/attendance`, { method: 'POST', body: { changes } }),
     // Every site of the week: a day saved here can grey out a cell on another site's grid.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['attendance', weekId] }),
+  });
+}
+
+export type SiteProgress = ApiData<'/api/v1/weeks/{id}/progress', 'get'>[number];
+
+/// Every site of the week with what is left on it. Under ['attendance', weekId], so saving any
+/// site's days refreshes it too.
+export function useSiteProgress(weekId: string | undefined, supervisorId: string | null) {
+  return useQuery({
+    queryKey: ['attendance', weekId, 'progress', supervisorId],
+    // Written out in full, both ways: the API-paths contract test reads these literals.
+    queryFn: () =>
+      supervisorId
+        ? apiFetch<SiteProgress[]>(`/weeks/${weekId}/progress?supervisorId=${supervisorId}`)
+        : apiFetch<SiteProgress[]>(`/weeks/${weekId}/progress`),
+    enabled: Boolean(weekId),
+  });
+}
+
+export function useSiteReview(weekId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ siteId, reviewed }: { siteId: string; reviewed: boolean }) =>
+      apiFetch(`/weeks/${weekId}/sites/${siteId}/review`, {
+        method: reviewed ? 'POST' : 'DELETE',
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['attendance', weekId, 'progress'] }),
   });
 }

@@ -138,7 +138,9 @@ describe('the weeks list', () => {
     ]);
     renderAt('/semanas');
 
-    const rows = (await screen.findAllByRole('row')).slice(1);
+    // The table is there from the start, drawing its skeleton; wait for the weeks themselves.
+    await screen.findByText('Preliminar');
+    const rows = screen.getAllByRole('row').slice(1);
     expect(within(rows[0]!).getByText('Preliminar')).toBeInTheDocument();
     expect(within(rows[0]!).getByText('$53,473')).toBeInTheDocument();
     expect(within(rows[1]!).getByText('Cerrada')).toBeInTheDocument();
@@ -158,7 +160,12 @@ describe('a week’s payroll', () => {
       .find((candidate) => within(candidate).queryByText('Juan Prueba'))!;
     expect(within(row).getByText('$2,127')).toBeInTheDocument();
     expect(within(row).getByText('-$272.73')).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: 'Obra Uno' })).toBeInTheDocument();
+
+    // What each site cost is a tab of its own, not a table further down the page.
+    expect(screen.queryByText('Obra Uno')).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Por obra' }));
+    expect(await screen.findByText('Obra Uno')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Conceptos' })).toBeInTheDocument();
   });
 
   it('closes with nothing pending on one click', async () => {

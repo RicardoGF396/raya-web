@@ -264,3 +264,84 @@ orden inicial es siempre ascendente.
 ## Resueltos
 
 _(todavía ninguno)_
+
+### DS-13 · `Avatar` solo tiene iniciales como respaldo
+
+**Versión:** 0.5.0
+**Qué pasa:** cuando no hay foto, `AvatarFallback` solo puede mostrar texto. No hay manera de
+dibujar una figura generada a partir de una semilla.
+
+**Cómo lo vimos:** las obras, los residentes y los trabajadores no tienen foto, y se quería una
+figura propia para cada uno.
+
+**Qué debería hacer el design system:** aceptar `seed` y `variant` en `Avatar` y dibujar la figura
+con los tokens `--chart-*` del tema.
+
+**Parche aquí:** `src/components/entity-avatar.tsx` envuelve `Avatar` con `boring-avatars` y
+convierte los tokens oklch a hex. Lleva un `TODO(rgf-ds)`.
+
+### DS-14 · `DataTableShell` no tiene el formato de hoja de las tablas de registros
+
+**Versión:** 0.5.0
+**Qué pasa:** la tabla del design system trae tarjetas de métricas, filtro de periodo y filas sin
+rejilla. Las tablas de Raya se quieren como las de Attio: rejilla completa, primera columna fija,
+ícono por columna, columnas de ancho ajustable, orden y filtro como botones de la barra, y un pie
+que cuenta las filas y suma lo que se puede sumar.
+
+**Qué debería hacer el design system:** un patrón `RecordTable` con esa forma, sobre una tabla
+headless.
+
+**Parche aquí:** `src/components/record-table/record-table.tsx`, sobre `@tanstack/react-table`,
+con las mismas props que `DataTableShell` más `icon`, `align`, `width` y `total` por columna.
+Lleva un `TODO(rgf-ds)`.
+
+## DS-15 · ContextMenu
+
+rgf-ds has no ContextMenu. `RecordTable` opens each row's general options with a right click, on
+Base UI's `ContextMenu`, drawn with the dropdown menu's classes (`RowMenu`). rgf-ds should export
+`ContextMenu*` parts that match `DropdownMenu*`, so `DropdownMenuItem` stops doing double duty.
+
+## DS-16 · Badge with a status dot
+
+Statuses in tables read as a dot in the status colour and the status's name (`StatusPill`, in
+`src/components/status-pill.tsx`). rgf-ds's Badge should offer that variant, taking a tone
+(success, warning, danger, info, neutral).
+
+## DS-17 · Menu and select item padding
+
+Options in `DropdownMenu` and `Select` sit 6 px from the popup's sides (`px-1.5`), which reads as
+cramped. `src/styles.css` raises the left padding (and the right one where there is no indicator) to
+10 px through `data-slot`. The padding belongs in rgf-ds.
+
+## DS-18 · Empty state illustration
+
+Empty lists show a small drawing of a record on a dotted sheet (`src/components/empty-state.tsx`),
+inside rgf-ds's `Empty`. `EmptyMedia` should offer that "illustration" variant, taking the entity's
+icon.
+
+## DS-19 · Sheet sizes
+
+rgf-ds's `SheetContent` caps a side sheet at `sm:max-w-sm`, too narrow for a worker's ficha. The
+cap cannot be lifted by a plain class: the design system compiles it to
+`.data-[side=right]:sm:max-w-sm[data-side=right]`, a class plus an attribute selector, which beats a
+bare `.sm:max-w-2xl` on specificity whatever the source order. An override has to repeat the
+variant — `data-[side=right]:sm:max-w-2xl` — so that the two classes conflict and `cn` drops the
+design system's own before the CSS is reached. `WorkerSheet` does that. The same trap caught the
+height in DS-11, which is the sign that the fix belongs upstream: `SheetContent` should take a
+`size`, and no call site should have to know how the cap is spelled.
+
+## DS-20 · Dropdown menu width
+
+`DropdownMenuContent` is always as wide as its trigger (`w-(--anchor-width)`). Opened from a table
+cell that stretches across the page, the menu does too. Raya overrides it on the select cell of
+`RecordTable` with `w-max min-w-48 max-w-72` and truncates long options.
+**In rgf-ds:** size the menu to its content by default, with the trigger width as a minimum and a
+max width (as `SelectContent` already does: `w-fit min-w-(--anchor-width) max-w-[…]`).
+
+## DS-21 · Progress indicator tone
+
+`Progress` always appends its own track and indicator, and the indicator is `bg-primary` with no
+way to change it. The space meter in the sidebar needs green, yellow and red, so Raya colours it
+through a descendant selector on `[data-slot=progress-indicator]`.
+**In rgf-ds:** a `tone` prop on `Progress` (`default`, `success`, `warning`, `destructive`), or an
+`indicatorClassName`.

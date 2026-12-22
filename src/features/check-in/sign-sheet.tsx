@@ -49,17 +49,17 @@ export function SignSheet({ target, saving, error, onSave, onClose }: SignSheetP
       >
         {target ? (
           <>
-            <SheetHeader className="border-b border-border p-4 pr-12">
-              <SheetTitle className="text-lg">
+            <SheetHeader className="p-4 pt-8">
+              <SheetTitle className="text-lg text-center">
                 {target.type === 'in' ? 'Firma de entrada' : 'Firma de salida'}
               </SheetTitle>
-              <SheetDescription className="text-base text-foreground">
+              <SheetDescription className="text-sm text-foreground text-center">
                 {target.workerName} <span className="text-muted-foreground">· {target.position}</span>
               </SheetDescription>
             </SheetHeader>
 
             <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
-              <div className="relative min-h-0 flex-1 rounded-xl border-2 border-dashed border-border">
+              <div className="relative min-h-0 flex-1 rounded-lg ">
                 <SignatureCanvas
                   ref={canvas}
                   onChange={(isEmpty) => {

@@ -15,8 +15,15 @@ vi.mock('@/lib/api-client', async () => {
 // stand-in that "signs" when its button is pressed.
 const SIGNED = 'data:image/png;base64,iVBORw0KGgo=';
 vi.mock('@/features/check-in/signature-canvas', () => ({
-  SignatureCanvas: forwardRef<unknown, { onChange?: (empty: boolean) => void }>(function FakeCanvas({ onChange }, ref) {
-    useImperativeHandle(ref, () => ({ clear: () => onChange?.(true), isEmpty: () => false, toPng: async () => SIGNED }));
+  SignatureCanvas: forwardRef<unknown, { onChange?: (empty: boolean) => void }>(function FakeCanvas(
+    { onChange },
+    ref,
+  ) {
+    useImperativeHandle(ref, () => ({
+      clear: () => onChange?.(true),
+      isEmpty: () => false,
+      toPng: async () => SIGNED,
+    }));
     return (
       <button type="button" onClick={() => onChange?.(false)}>
         Simular firma
@@ -36,9 +43,36 @@ const TODAY = {
   sites: [{ id: 'site-1', name: 'Obra Uno' }],
   site: { id: 'site-1', name: 'Obra Uno' },
   people: [
-    { payLineId: 'line-juan', workerName: 'Juan Prueba', alias: null, position: 'Albañil', status: 'none', inAt: null, outAt: null, addedOnSite: false },
-    { payLineId: 'line-ana', workerName: 'Ana Ejemplo', alias: null, position: 'Peón', status: 'in', inAt: '2026-12-21T14:05:00.000Z', outAt: null, addedOnSite: false },
-    { payLineId: 'line-luis', workerName: 'Luis Ficticio', alias: null, position: 'Oficial', status: 'out', inAt: '2026-12-21T14:00:00.000Z', outAt: '2026-12-21T23:10:00.000Z', addedOnSite: true },
+    {
+      payLineId: 'line-juan',
+      workerName: 'Juan Prueba',
+      alias: null,
+      position: 'Albañil',
+      status: 'none',
+      inAt: null,
+      outAt: null,
+      addedOnSite: false,
+    },
+    {
+      payLineId: 'line-ana',
+      workerName: 'Ana Ejemplo',
+      alias: null,
+      position: 'Peón',
+      status: 'in',
+      inAt: '2026-12-21T14:05:00.000Z',
+      outAt: null,
+      addedOnSite: false,
+    },
+    {
+      payLineId: 'line-luis',
+      workerName: 'Luis Ficticio',
+      alias: null,
+      position: 'Oficial',
+      status: 'out',
+      inAt: '2026-12-21T14:00:00.000Z',
+      outAt: '2026-12-21T23:10:00.000Z',
+      addedOnSite: true,
+    },
   ],
 };
 
@@ -66,9 +100,15 @@ describe('on-site capture', () => {
 
     expect(await screen.findByText('Obra Uno')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Juan Prueba: sin registro/ })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /Ana Ejemplo: dentro desde las 8:05/ })).toBeEnabled();
-    // Signed out: nothing left to do today.
-    expect(screen.getByRole('button', { name: /Luis Ficticio: salió a las 17:10/ })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /Ana Ejemplo: dentro desde las 8:05/ }),
+    ).toBeEnabled();
+    // Signed out: nothing left to do today, so the row carries no control at all — it moves under
+    // "Ya salieron" with the time it happened.
+    expect(screen.queryByRole('button', { name: /Luis Ficticio/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Ya salieron (1)')).toBeInTheDocument();
+    expect(screen.getByText('Luis Ficticio')).toBeInTheDocument();
+    expect(screen.getByText(/Salió 17:10/)).toBeInTheDocument();
     expect(screen.getByText(/Agregado hoy/)).toBeInTheDocument();
     expect(apiFetch).toHaveBeenCalledWith('/check-in/today', { accessToken: TOKEN });
     // The link never shows money.
@@ -76,17 +116,26 @@ describe('on-site capture', () => {
   });
 
   it('says plainly when the link no longer works', async () => {
-    apiFetch.mockRejectedValue(new ApiError(403, { code: 'link_inactive', message: 'Este enlace de captura está desactivado.' }));
+    apiFetch.mockRejectedValue(
+      new ApiError(403, {
+        code: 'link_inactive',
+        message: 'Este enlace de captura está desactivado.',
+      }),
+    );
     renderPage();
     expect(await screen.findByText('Este link ya no funciona')).toBeInTheDocument();
-    expect(screen.getByText('Pídele a Normis un link nuevo.')).toBeInTheDocument();
+    expect(screen.getByText('Pídele al administrador un link nuevo.')).toBeInTheDocument();
     expect(apiFetch).toHaveBeenCalledOnce();
   });
 
   it('signs somebody in and sends the signature for their pay line', async () => {
     apiFetch.mockImplementation(async (path: string) => {
       if (path === '/check-in/punch-in') {
-        return { person: { ...TODAY.people[0], status: 'in', inAt: '2026-12-21T14:30:00.000Z' }, dayValue: null, recorded: true };
+        return {
+          person: { ...TODAY.people[0], status: 'in', inAt: '2026-12-21T14:30:00.000Z' },
+          dayValue: null,
+          recorded: true,
+        };
       }
       return TODAY;
     });
@@ -120,7 +169,11 @@ describe('on-site capture', () => {
 
   it('keeps the signature and offers a retry when there is no signal', async () => {
     apiFetch.mockImplementation(async (path: string) => {
-      if (path === '/check-in/punch-in') throw new ApiError(0, { code: 'network_error', message: 'No pudimos conectarnos con el servidor.' });
+      if (path === '/check-in/punch-in')
+        throw new ApiError(0, {
+          code: 'network_error',
+          message: 'No pudimos conectarnos con el servidor.',
+        });
       return TODAY;
     });
     const user = userEvent.setup();
@@ -143,9 +196,16 @@ describe('a link deactivated while the page is open', () => {
     apiFetch.mockImplementation(async (path: string) => {
       if (path === '/check-in/punch-in') {
         dead = true;
-        throw new ApiError(403, { code: 'link_inactive', message: 'Este enlace de captura está desactivado.' });
+        throw new ApiError(403, {
+          code: 'link_inactive',
+          message: 'Este enlace de captura está desactivado.',
+        });
       }
-      if (dead) throw new ApiError(403, { code: 'link_inactive', message: 'Este enlace de captura está desactivado.' });
+      if (dead)
+        throw new ApiError(403, {
+          code: 'link_inactive',
+          message: 'Este enlace de captura está desactivado.',
+        });
       return TODAY;
     });
     const user = userEvent.setup();

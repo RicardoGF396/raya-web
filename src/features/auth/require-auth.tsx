@@ -1,18 +1,14 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { Spinner } from 'rgf-ds';
 import { useAuth } from './auth-context';
+import { PageLoader } from '@/components/page-loader';
 
 export function RequireAuth() {
   const { session, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center gap-2 text-muted-foreground">
-        <Spinner />
-        <span>Cargando…</span>
-      </div>
-    );
+    // The shell is not up yet, so this one centres on the whole viewport.
+    return <PageLoader className="min-h-dvh" />;
   }
 
   if (!session) {

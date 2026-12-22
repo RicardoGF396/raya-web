@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { User } from '@phosphor-icons/react';
 import {
   Badge,
   CommandDialog,
@@ -13,6 +12,7 @@ import {
 } from 'rgf-ds';
 import { MIN_SEARCH_LENGTH, useWorkerSearch, type SearchHit } from './use-people';
 import { formatCents } from '@/lib/format';
+import { EntityAvatar } from '@/components/entity-avatar';
 
 interface SearchPaletteProps {
   open: boolean;
@@ -101,7 +101,7 @@ function WorkerHit({ hit, onSelect }: { hit: SearchHit; onSelect: () => void }) 
 
   return (
     <CommandItem value={hit.id} onSelect={onSelect} className="items-start gap-3 py-2">
-      <User aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <EntityAvatar seed={hit.id} kind="person" size="sm" className="shrink-0" />
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="flex items-center gap-2">
           {hit.fullName}

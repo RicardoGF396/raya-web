@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiData } from '@/lib/api-types';
 
 /** Sites, supervisors and workers: the lists the rest of the app picks from. */
 
@@ -29,16 +30,12 @@ export function useSites(includeInactive = false) {
 export function useSupervisors(includeInactive = false) {
   return useQuery({
     queryKey: ['supervisors', { includeInactive }],
-    queryFn: () =>
-      apiFetch<Supervisor[]>(`/supervisors?includeInactive=${includeInactive}`),
+    queryFn: () => apiFetch<Supervisor[]>(`/supervisors?includeInactive=${includeInactive}`),
     staleTime: 60_000,
   });
 }
 
-function useCatalogMutation<TInput>(
-  request: (input: TInput) => Promise<unknown>,
-  keys: string[],
-) {
+function useCatalogMutation<TInput>(request: (input: TInput) => Promise<unknown>, keys: string[]) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
@@ -114,4 +111,61 @@ export function useSetWorkerActive() {
     ({ id, active }) => apiFetch(`/workers/${id}`, { method: 'PATCH', body: { active } }),
     ['workers'],
   );
+}
+
+/// The cells of the Residentes table: rename, or alta/baja. Sites show their supervisor's name.
+export function useUpdateSupervisor() {
+  return useCatalogMutation<{ id: string; name?: string; active?: boolean }>(
+    ({ id, ...body }) => apiFetch(`/supervisors/${id}`, { method: 'PATCH', body }),
+    ['supervisors', 'sites', 'workers'],
+  );
+}
+
+/// The cells of the Trabajadores table: name, contract and alta/baja.
+export function useUpdateWorker() {
+  return useCatalogMutation<{
+    id: string;
+    fullName?: string;
+    contractReceived?: boolean;
+    active?: boolean;
+  }>(({ id, ...body }) => apiFetch(`/workers/${id}`, { method: 'PATCH', body }), ['workers']);
+}
+
+// ------------------------------------------------------------------ puestos
+
+export type Position = ApiData<'/api/v1/positions', 'get'>[number];
+
+export function usePositions() {
+  return useQuery({
+    queryKey: ['positions'],
+    queryFn: () => apiFetch<Position[]>('/positions'),
+    staleTime: 60_000,
+  });
+}
+
+export function useCreatePosition() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) =>
+      apiFetch<Position>('/positions', { method: 'POST', body: { name } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['positions'] }),
+  });
+}
+
+/// A rename reaches every pay line with the puesto, so everything that shows one is refreshed.
+export function useRenamePosition() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) =>
+      apiFetch<Position>(`/positions/${id}`, { method: 'PATCH', body: { name } }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
+export function useDeletePosition() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiFetch(`/positions/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['positions'] }),
+  });
 }

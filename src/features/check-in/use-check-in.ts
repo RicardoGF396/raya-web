@@ -11,7 +11,6 @@ export type CheckInToday = ApiData<'/api/v1/check-in/today', 'get'>;
 export type CheckInPerson = CheckInToday['people'][number];
 export type PunchInput = ApiBody<'/api/v1/check-in/punch-in', 'post'>;
 export type PunchResult = ApiData<'/api/v1/check-in/punch-in', 'post'>;
-export type CheckInSearchHit = ApiData<'/api/v1/check-in/workers/search', 'get'>[number];
 export type PunchType = 'in' | 'out';
 
 const todayKey = (token: string, siteId: string | undefined) => ['check-in', token, 'today', siteId ?? 'first'];
@@ -38,16 +37,5 @@ export function usePunch(token: string) {
         ? apiFetch<PunchResult>('/check-in/punch-in', { method: 'POST', body: input, accessToken: token })
         : apiFetch<PunchResult>('/check-in/punch-out', { method: 'POST', body: input, accessToken: token }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['check-in', token, 'today'] }),
-  });
-}
-
-export function useCheckInSearch(token: string, term: string) {
-  const q = term.trim();
-  return useQuery({
-    queryKey: ['check-in', token, 'search', q],
-    queryFn: () =>
-      apiFetch<CheckInSearchHit[]>(`/check-in/workers/search?q=${encodeURIComponent(q)}`, { accessToken: token }),
-    enabled: q.length >= 2,
-    staleTime: 30_000,
   });
 }

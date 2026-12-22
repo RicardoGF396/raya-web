@@ -42,7 +42,10 @@ export function isException(value: number | null, dayIndex: number): boolean {
  * the history places the person, so a wrong day can always be corrected where it was entered; and
  * someone added to this grid by hand can be marked on any day.
  */
-export function isEditable(cell: MatrixCell, options: { weekClosed: boolean; addedByHand: boolean }): boolean {
+export function isEditable(
+  cell: MatrixCell,
+  options: { weekClosed: boolean; addedByHand: boolean },
+): boolean {
   if (options.weekClosed) return false;
   return cell.assignedHere || cell.value !== null || options.addedByHand;
 }
@@ -68,7 +71,10 @@ export function shownOvertime(cell: MatrixCell, pending: PendingDay | undefined)
 /// Days at this site, counting what has been typed and not saved. Days, not money: pay is worked
 /// out by the API (BR-02) and comes back with the save.
 export function rowDays(row: MatrixRow, pending: ReadonlyMap<string, PendingDay>): number {
-  return row.cells.reduce((sum, cell) => sum + (shownValue(cell, pending.get(cellKey(row.payLineId, cell.date))) ?? 0), 0);
+  return row.cells.reduce(
+    (sum, cell) => sum + (shownValue(cell, pending.get(cellKey(row.payLineId, cell.date))) ?? 0),
+    0,
+  );
 }
 
 /**
@@ -104,8 +110,9 @@ export function violatingCells(details: unknown): Set<string> {
   if (!Array.isArray(details)) return new Set();
   return new Set(
     details
-      .filter((item): item is { payLineId: string; date: string } =>
-        typeof item === 'object' && item !== null && 'payLineId' in item && 'date' in item,
+      .filter(
+        (item): item is { payLineId: string; date: string } =>
+          typeof item === 'object' && item !== null && 'payLineId' in item && 'date' in item,
       )
       .map((item) => cellKey(item.payLineId, item.date)),
   );

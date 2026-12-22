@@ -1,14 +1,8 @@
 import { useState } from 'react';
-import { Plus } from '@phosphor-icons/react';
-import {
-  Badge,
-  Button,
-  DataTableShell,
-  DropdownMenuItem,
-  Spinner,
-  toast,
-  type DataColumn,
-} from 'rgf-ds';
+import { CircleHalf, CurrencyDollar, Handshake, HardHat, Plus, User } from '@phosphor-icons/react';
+import { Button, DropdownMenuItem, toast } from 'rgf-ds';
+import { StatusPill, type StatusTone } from '@/components/status-pill';
+import { RecordTable, type RecordColumn } from '@/components/record-table/record-table';
 import { ReasonDialog } from '@/components/reason-dialog';
 import { CatalogPageShell } from '@/features/catalog/catalog-shell';
 import { useSelectedWeek } from '@/features/weeks/use-selected-week';
@@ -61,22 +55,35 @@ export function AgreementsPage() {
       },
     );
 
-  const columns: DataColumn<Agreement>[] = [
+  const columns: RecordColumn<Agreement>[] = [
     {
       key: 'residente',
       label: 'Residente',
+      icon: <HardHat aria-hidden />,
+      width: 200,
       cell: (agreement) => agreement.supervisor.name,
       sort: (agreement) => agreement.supervisor.name,
     },
     {
       key: 'beneficiario',
       label: 'Para quién',
+      icon: <User aria-hidden />,
       cell: (agreement) => agreement.beneficiary ?? '—',
       sort: (agreement) => agreement.beneficiary ?? '',
     },
     {
       key: 'monto',
       label: 'Monto',
+      icon: <CurrencyDollar aria-hidden />,
+      align: 'right',
+      width: 140,
+      // BR-14: only the approved ones add up.
+      total: (rows) =>
+        formatCents(
+          rows
+            .filter((row) => row.status === 'approved')
+            .reduce((sum, row) => sum + row.amountCents, 0),
+        ),
       headClass: 'text-right',
       cellClass: 'text-right tabular-nums',
       cell: (agreement) => formatCents(agreement.amountCents),
@@ -85,35 +92,33 @@ export function AgreementsPage() {
     {
       key: 'estado',
       label: 'Estado',
+      icon: <CircleHalf aria-hidden />,
+      width: 150,
       cell: (agreement) => <AgreementStatus agreement={agreement} />,
       sort: (agreement) => agreement.status,
     },
   ];
 
   return (
-    <CatalogPageShell
-      title="Acuerdos"
-      description="Gastos fuera de la obra pactados con el ingeniero. No suman a ninguna obra; solo los autorizados se pagan."
-      actions={
-        <Button onClick={() => setCapturing(true)}>
-          <Plus aria-hidden />
-          Registrar acuerdo
-        </Button>
-      }
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <WeekPicker weeks={weeks} selected={selected} onSelect={select} />
-        {selected ? <WeekStatusBadge status={selected.week.status} /> : null}
-      </div>
-
-      {weeksPending || (weekId !== null && isPending) ? (
-        <Spinner className="size-4" aria-label="Cargando…" />
-      ) : weekId === null ? (
+    <CatalogPageShell>
+      {!weeksPending && weekId === null ? (
         <p className="text-sm text-muted-foreground">
           Todavía no hay semanas. Registra un acuerdo para abrir la primera.
         </p>
       ) : (
-        <DataTableShell<Agreement>
+        <RecordTable<Agreement>
+          leading={
+            <>
+              <WeekPicker weeks={weeks} selected={selected} onSelect={select} />
+              {selected ? <WeekStatusBadge status={selected.week.status} /> : null}
+            </>
+          }
+          actions={
+            <Button size="sm" onClick={() => setCapturing(true)}>
+              <Plus aria-hidden />
+              Registrar acuerdo
+            </Button>
+          }
           metrics={[
             { label: 'Autorizados', value: formatCents(total('approved')), spark: [] },
             { label: 'Pendientes', value: formatCents(total('pending')), spark: [] },
@@ -146,10 +151,12 @@ export function AgreementsPage() {
           }
           searchPlaceholder="Buscar acuerdo…"
           primaryHeader="Acuerdo"
+          primaryIcon={<Handshake aria-hidden />}
           primaryCell={(agreement) => agreement.description}
           primarySort={(agreement) => agreement.description}
           columns={columns}
           rows={rows}
+          loading={weeksPending || isPending}
           getRowId={(agreement) => agreement.id}
           isRowCancelled={(agreement) => !live(agreement)}
           rowActions={
@@ -178,6 +185,7 @@ export function AgreementsPage() {
               : undefined
           }
           entityPlural="acuerdos"
+          emptyDescription="Registra un acuerdo y, una vez autorizado, se suma a la nómina de la semana."
         />
       )}
 
@@ -216,38 +224,35 @@ export function AgreementsPage() {
   );
 }
 
-const STATUS: Record<
-  Agreement['status'],
-  { label: string; variant: 'outline' | 'secondary' | 'destructive' }
-> = {
-  pending: { label: 'Pendiente', variant: 'outline' },
-  approved: { label: 'Autorizado', variant: 'secondary' },
-  rejected: { label: 'Rechazado', variant: 'destructive' },
+const STATUS: Record<Agreement['status'], { label: string; tone: StatusTone }> = {
+  pending: { label: 'Pendiente', tone: 'warning' },
+  approved: { label: 'Autorizado', tone: 'success' },
+  rejected: { label: 'Rechazado', tone: 'danger' },
 };
 
 function AgreementStatus({ agreement }: { agreement: Agreement }) {
   if (agreement.cancelledAt) {
     return (
-      <Badge variant="outline" title={agreement.cancelReason ?? undefined}>
+      <StatusPill tone="neutral" title={agreement.cancelReason ?? undefined}>
         Cancelado
-      </Badge>
+      </StatusPill>
     );
   }
-  const { label, variant } = STATUS[agreement.status];
+  const { label, tone } = STATUS[agreement.status];
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <Badge
-        variant={variant}
+    <div className="flex items-center gap-1">
+      <StatusPill
+        tone={tone}
         title={
           agreement.decidedAt ? `Decidido el ${formatShortDate(agreement.decidedAt)}` : undefined
         }
       >
         {label}
-      </Badge>
+      </StatusPill>
       {agreement.isLate ? (
-        <Badge variant="outline" title="Se registró después del corte del viernes.">
+        <StatusPill tone="info" title="Se registró después del corte del viernes.">
           Tardío
-        </Badge>
+        </StatusPill>
       ) : null}
     </div>
   );

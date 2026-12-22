@@ -85,3 +85,55 @@ body,
   background-color: color-mix(in oklab, var(--background) 55%, transparent);
   backdrop-filter: blur(8px);
 }
+
+/* Menu and select options sat flush against the popup's sides (px-1.5). A little more room on each
+   side, keeping the select's right padding for its check mark.
+   TODO(rgf-ds): DS-17, the item padding belongs in the design system. */
+[data-slot='select-item'] {
+  padding-left: 0.625rem;
+}
+[data-slot='dropdown-menu-item'] {
+  padding-inline: 0.625rem;
+}
+[data-slot='dropdown-menu-radio-item'],
+[data-slot='dropdown-menu-checkbox-item'] {
+  padding-left: 0.625rem;
+}
+
+/* ── Dither ───────────────────────────────────────────────────────────────────
+   An ordered dither laid over a flat fill, so a large band of colour stops
+   reading as a sheet of plastic. The texture has no colour of its own: the dots
+   are painted in `currentColor`, so the element picks the shade with a text
+   token and the band stays on the palette.
+
+   The ramp is what makes this a dither and not a halftone. The mask steps down
+   in flat bands rather than fading smoothly, so the dot density drops in visible
+   terraces — the signature of a 1-bit dither. A continuous fade here reads as a
+   woven texture instead.
+
+   `border-radius: inherit` keeps the texture inside a rounded band, and the
+   layer never takes pointer events: it is decoration sitting on top. */
+@utility dither {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0);
+    background-size: 4px 4px;
+    opacity: 0.5;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 28%,
+      rgb(0 0 0 / 0.55) 28%,
+      rgb(0 0 0 / 0.55) 55%,
+      rgb(0 0 0 / 0.25) 55%,
+      rgb(0 0 0 / 0.25) 78%,
+      transparent 78%
+    );
+  }
+}

@@ -12,6 +12,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from 'rgf-ds';
+import { EntityAvatar } from '@/components/entity-avatar';
+import { StatusPill } from '@/components/status-pill';
 import { cn } from '@/lib/cn';
 import { formatCents, formatDayValue } from '@/lib/format';
 import { WEEKDAY_LABELS } from '@/lib/week';
@@ -42,6 +44,8 @@ interface AttendanceGridProps {
   /// Cells a BR-03 refusal pointed at.
   violations: ReadonlySet<string>;
   readOnly: boolean;
+  /// The grid has scrolled sideways: the pinned column casts its shadow.
+  scrolled?: boolean;
   onSetDay: (row: MatrixRow, cell: MatrixCell, value: DayValue) => void;
   onSetOvertime: (row: MatrixRow, cell: MatrixCell, cents: number) => void;
 }
@@ -51,12 +55,19 @@ const dayNumber = (date: string) => Number(date.slice(8, 10));
 // A spreadsheet's grid: every cell carries its right and bottom rule. `border-separate` on the
 // table, because sticky cells lose their borders under `border-collapse`.
 const GRID = 'border-r border-b border-border last:border-r-0';
-const HEAD = cn(GRID, 'sticky top-0 z-10 h-10 bg-background px-3 text-[0.85rem] font-medium text-foreground');
-// The person column stays put while the week scrolls sideways; it needs a solid background.
+const HEAD = cn(
+  GRID,
+  'sticky top-0 z-10 h-10 bg-card px-3 text-[0.8rem] font-medium text-foreground',
+);
+// Body cells: the faint grey of the record tables, which sets what can be changed apart from the
+// white header and footer. Solid, so the pinned cell hides what scrolls under it.
+const BODY = 'bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))]';
+const ROW_HOVER = 'group-hover:bg-[color-mix(in_oklab,var(--muted)_90%,var(--card))]';
+// The person column stays put while the week scrolls sideways.
 const PINNED = 'sticky left-0 z-20';
-// Row hover, solid on the pinned cell so the scrolled cells do not show through it.
-const ROW_HOVER = 'group-hover:bg-accent/40';
-const PINNED_HOVER = 'group-hover:bg-[color-mix(in_oklab,var(--accent)_40%,var(--background))]';
+// Only once the grid has scrolled sideways: the pinned column floats over the rest.
+const PINNED_SHADOW =
+  'shadow-[6px_0_8px_-6px_color-mix(in_oklab,var(--foreground)_25%,transparent)]';
 
 function HeadLabel({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (
@@ -65,11 +76,6 @@ function HeadLabel({ icon, children }: { icon?: ReactNode; children: ReactNode }
       {children}
     </span>
   );
-}
-
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  return ((words[0]?.[0] ?? '') + (words[1]?.[0] ?? '')).toUpperCase();
 }
 
 /**
@@ -85,9 +91,11 @@ export function AttendanceGrid({
   pending,
   violations,
   readOnly,
+  scrolled = false,
   onSetDay,
   onSetOvertime,
 }: AttendanceGridProps) {
+  const pinned = (extra: string) => cn(PINNED, scrolled && PINNED_SHADOW, extra);
   // One tab stop for the whole grid; the arrows do the rest (a roving tabindex).
   const [cursor, setCursor] = useState({ row: 0, day: 0 });
   const cells = useRef(new Map<string, HTMLButtonElement>());
@@ -101,7 +109,12 @@ export function AttendanceGrid({
     cells.current.get(`${next.row}:${next.day}`)?.focus();
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, rowIndex: number, dayIndex: number, editable: boolean) => {
+  const onKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    rowIndex: number,
+    dayIndex: number,
+    editable: boolean,
+  ) => {
     const moves: Record<string, [number, number]> = {
       ArrowUp: [rowIndex - 1, dayIndex],
       ArrowDown: [rowIndex + 1, dayIndex],
@@ -134,22 +147,32 @@ export function AttendanceGrid({
   const totalDays = rows.reduce((sum, row) => sum + rowDays(row, pending), 0);
   const totalOvertime = rows.reduce(
     (sum, row) =>
-      sum + row.cells.reduce((inner, cell) => inner + shownOvertime(cell, pending.get(cellKey(row.payLineId, cell.date))), 0),
+      sum +
+      row.cells.reduce(
+        (inner, cell) =>
+          inner + shownOvertime(cell, pending.get(cellKey(row.payLineId, cell.date))),
+        0,
+      ),
     0,
   );
   const totalPay = rows.reduce((sum, row) => sum + (row.payCents ?? 0), 0);
 
   return (
-    <Table aria-label="Asistencia de la semana" className="w-full min-w-max border-separate border-spacing-0 text-sm tabular-nums">
+    <Table
+      aria-label="Asistencia de la semana"
+      className="w-full min-w-max border-separate border-spacing-0 text-sm tabular-nums"
+    >
       <TableHeader className="[&_tr]:border-0">
         <TableRow className="border-0 hover:bg-transparent">
-          <TableHead className={cn(HEAD, PINNED, 'z-30 w-72 min-w-72')}>Persona</TableHead>
+          <TableHead className={cn(HEAD, pinned('z-30 w-72 min-w-72'))}>Persona</TableHead>
           <TableHead className={cn(HEAD, 'min-w-40')}>
             <HeadLabel icon={<Briefcase aria-hidden />}>Puesto</HeadLabel>
           </TableHead>
           {dates.map((date, index) => (
             <TableHead key={date} className={cn(HEAD, 'w-16 min-w-16 px-0 text-center')}>
-              <span className={cn(index >= 5 && 'text-muted-foreground')}>{WEEKDAY_LABELS[index]}</span>{' '}
+              <span className={cn(index >= 5 && 'text-muted-foreground')}>
+                {WEEKDAY_LABELS[index]}
+              </span>{' '}
               <span className="font-normal text-muted-foreground">{dayNumber(date)}</span>
             </TableHead>
           ))}
@@ -171,25 +194,18 @@ export function AttendanceGrid({
           const dirty = row.cells.some((cell) => pending.has(cellKey(row.payLineId, cell.date)));
           return (
             <TableRow key={row.payLineId} className="group border-0 hover:bg-transparent">
-              <TableCell className={cn(GRID, PINNED, PINNED_HOVER, 'h-9 bg-background py-0')}>
+              <TableCell className={cn(GRID, 'bg-card', ROW_HOVER, pinned('h-9 py-0 font-medium'))}>
                 <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden
-                    className="grid size-5 shrink-0 place-items-center rounded-md bg-muted text-[0.6rem] font-semibold text-muted-foreground"
-                  >
-                    {initials(row.workerName)}
-                  </span>
+                  <EntityAvatar seed={row.workerId} kind="person" size="sm" className="shrink-0" />
                   <span className="truncate">{row.workerName}</span>
-                  {row.alias ? <span className="truncate text-muted-foreground">{row.alias}</span> : null}
-                  {!row.active ? (
-                    <span className="rounded-sm bg-muted px-1.5 text-[0.7rem] text-muted-foreground">Baja</span>
+                  {row.alias ? (
+                    <span className="truncate font-normal text-muted-foreground">{row.alias}</span>
                   ) : null}
-                  {addedByHand ? (
-                    <span className="rounded-sm bg-primary/10 px-1.5 text-[0.7rem] text-primary">Agregada</span>
-                  ) : null}
+                  {!row.active ? <StatusPill tone="neutral">Baja</StatusPill> : null}
+                  {addedByHand ? <StatusPill tone="info">Agregada</StatusPill> : null}
                 </div>
               </TableCell>
-              <TableCell className={cn(GRID, ROW_HOVER, 'h-9 py-0')}>
+              <TableCell className={cn(GRID, BODY, ROW_HOVER, 'h-9 py-0')}>
                 <span className="truncate">{row.position}</span>
               </TableCell>
 
@@ -234,41 +250,68 @@ export function AttendanceGrid({
                       editable ? 'cursor-pointer hover:bg-accent' : 'cursor-default',
                       greyed && 'bg-muted/60 text-muted-foreground',
                       absence && 'bg-destructive/10 font-medium text-destructive',
-                      editable && !absence && isException(value, dayIndex) && 'bg-warning/15 font-medium',
+                      editable &&
+                        !absence &&
+                        isException(value, dayIndex) &&
+                        'bg-warning/15 font-medium',
                       violations.has(key) && 'ring-2 ring-inset ring-destructive',
                       // Sprint 3B: signed in and out, but the day did not fit (BR-03). Normis decides.
                       cell.conflict && !violations.has(key) && 'ring-2 ring-inset ring-warning',
                     )}
                   >
-                    {value !== null ? formatDayValue(value) : greyed && elsewhere > 0 ? formatDayValue(elsewhere) : ''}
-                    {edit ? <span aria-hidden className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" /> : null}
+                    {value !== null
+                      ? formatDayValue(value)
+                      : greyed && elsewhere > 0
+                        ? formatDayValue(elsewhere)
+                        : ''}
+                    {edit ? (
+                      <span
+                        aria-hidden
+                        className="absolute top-1 right-1 size-1.5 rounded-full bg-primary"
+                      />
+                    ) : null}
                     {cell.late ? (
-                      <span aria-hidden className="absolute bottom-1 left-1 size-1.5 rounded-full bg-warning" />
+                      <span
+                        aria-hidden
+                        className="absolute bottom-1 left-1 size-1.5 rounded-full bg-warning"
+                      />
                     ) : null}
                     {signed ? (
                       // In and out: signed. Only in: still pending its exit (BR-18).
                       cell.punchOut ? (
-                        <Signature aria-hidden className="absolute right-0.5 bottom-0.5 size-3 text-muted-foreground" />
+                        <Signature
+                          aria-hidden
+                          className="absolute right-0.5 bottom-0.5 size-3 text-muted-foreground"
+                        />
                       ) : (
-                        <SignIn aria-hidden weight="bold" className="absolute right-0.5 bottom-0.5 size-3 text-warning" />
+                        <SignIn
+                          aria-hidden
+                          weight="bold"
+                          className="absolute right-0.5 bottom-0.5 size-3 text-warning"
+                        />
                       )
                     ) : null}
                     {cell.addedOnSite ? (
-                      <span aria-hidden className="absolute top-1 left-1 size-1.5 rounded-full bg-primary/60" />
+                      <span
+                        aria-hidden
+                        className="absolute top-1 left-1 size-1.5 rounded-full bg-primary/60"
+                      />
                     ) : null}
                   </button>
                 );
 
                 const hint: ReactNode = signed ? (
                   <PunchDetails cell={cell} />
-                ) : greyed && elsewhere > 0
-                    ? cell.elsewhere.map((other) => `En ${other.siteName}: ${formatDayValue(other.value)}`).join(' · ')
-                    : cell.late
-                      ? 'Se capturó después del corte'
-                      : null;
+                ) : greyed && elsewhere > 0 ? (
+                  cell.elsewhere
+                    .map((other) => `En ${other.siteName}: ${formatDayValue(other.value)}`)
+                    .join(' · ')
+                ) : cell.late ? (
+                  'Se capturó después del corte'
+                ) : null;
 
                 return (
-                  <TableCell key={cell.date} className={cn(GRID, ROW_HOVER, 'p-0')}>
+                  <TableCell key={cell.date} className={cn(GRID, BODY, ROW_HOVER, 'p-0')}>
                     {hint ? (
                       <Tooltip>
                         <TooltipTrigger render={button} />
@@ -281,7 +324,7 @@ export function AttendanceGrid({
                 );
               })}
 
-              <TableCell className={cn(GRID, ROW_HOVER, 'p-0')}>
+              <TableCell className={cn(GRID, BODY, ROW_HOVER, 'p-0')}>
                 <OvertimePopover
                   row={row}
                   pending={pending}
@@ -290,12 +333,17 @@ export function AttendanceGrid({
                   onSetOvertime={onSetOvertime}
                 />
               </TableCell>
-              <TableCell className={cn(GRID, ROW_HOVER, 'h-9 py-0 text-right')}>{formatDays(rowDays(row, pending))}</TableCell>
-              <TableCell className={cn(GRID, ROW_HOVER, 'h-9 py-0 text-right')}>
+              <TableCell className={cn(GRID, BODY, ROW_HOVER, 'h-9 py-0 text-right')}>
+                {formatDays(rowDays(row, pending))}
+              </TableCell>
+              <TableCell className={cn(GRID, BODY, ROW_HOVER, 'h-9 py-0 text-right')}>
                 {row.payCents === null ? (
                   <span className="text-muted-foreground">Sin sueldo</span>
                 ) : (
-                  <span className={cn(dirty && 'text-muted-foreground')} title={dirty ? 'Se recalcula al guardar' : undefined}>
+                  <span
+                    className={cn(dirty && 'text-muted-foreground')}
+                    title={dirty ? 'Se recalcula al guardar' : undefined}
+                  >
                     {formatCents(row.payCents)}
                   </span>
                 )}
@@ -305,23 +353,32 @@ export function AttendanceGrid({
         })}
       </TableBody>
 
-      <TableFooter className="border-0 bg-transparent font-normal">
+      <TableFooter className="border-0 bg-card font-normal">
         <TableRow className="border-0 hover:bg-transparent">
-          <TableCell className={cn(GRID, PINNED, 'h-10 bg-background py-0 text-right')}>
+          <TableCell className={cn(GRID, 'bg-card', pinned('h-10 py-0 text-right'))}>
             <span className="font-medium">{rows.length}</span>{' '}
-            <span className="text-muted-foreground">{rows.length === 1 ? 'persona' : 'personas'}</span>
+            <span className="text-muted-foreground">
+              {rows.length === 1 ? 'persona' : 'personas'}
+            </span>
           </TableCell>
           <TableCell className={cn(GRID, 'h-10 py-0')} />
           {dayTotals.map((total, index) => (
-            <TableCell key={dates[index]} className={cn(GRID, 'h-10 py-0 text-center text-muted-foreground')}>
+            <TableCell
+              key={dates[index]}
+              className={cn(GRID, 'h-10 py-0 text-center text-muted-foreground')}
+            >
               {formatDays(total)}
             </TableCell>
           ))}
           <TableCell className={cn(GRID, 'h-10 py-0 text-right text-muted-foreground')}>
             {totalOvertime > 0 ? formatCents(totalOvertime) : ''}
           </TableCell>
-          <TableCell className={cn(GRID, 'h-10 py-0 text-right font-medium')}>{formatDays(totalDays)}</TableCell>
-          <TableCell className={cn(GRID, 'h-10 py-0 text-right font-medium')}>{formatCents(totalPay)}</TableCell>
+          <TableCell className={cn(GRID, 'h-10 py-0 text-right font-medium')}>
+            {formatDays(totalDays)}
+          </TableCell>
+          <TableCell className={cn(GRID, 'h-10 py-0 text-right font-medium')}>
+            {formatCents(totalPay)}
+          </TableCell>
         </TableRow>
       </TableFooter>
     </Table>

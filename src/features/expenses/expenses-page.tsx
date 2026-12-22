@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { Plus } from '@phosphor-icons/react';
 import {
-  Badge,
-  Button,
-  DataTableShell,
-  DropdownMenuItem,
-  Spinner,
-  toast,
-  type DataColumn,
-} from 'rgf-ds';
+  Buildings,
+  CircleHalf,
+  CurrencyDollar,
+  Plus,
+  Receipt,
+  Tag,
+  User,
+  Wallet,
+} from '@phosphor-icons/react';
+import { Button, DropdownMenuItem, toast } from 'rgf-ds';
+import { StatusPill } from '@/components/status-pill';
+import { RecordTable, type RecordColumn } from '@/components/record-table/record-table';
 import { ReasonDialog } from '@/components/reason-dialog';
 import { CatalogPageShell } from '@/features/catalog/catalog-shell';
 import { useSelectedWeek } from '@/features/weeks/use-selected-week';
@@ -57,10 +60,12 @@ export function ExpensesPage() {
     ...Object.fromEntries([...supervisors].map(([id, name]) => [`residente:${id}`, name])),
   };
 
-  const columns: DataColumn<Expense>[] = [
+  const columns: RecordColumn<Expense>[] = [
     {
       key: 'obra',
       label: 'Obra',
+      icon: <Buildings aria-hidden />,
+      width: 220,
       cell: (expense) => (
         <div className="flex flex-col">
           <span>{expense.site.name}</span>
@@ -74,6 +79,7 @@ export function ExpensesPage() {
     {
       key: 'categoria',
       label: 'Categoría',
+      icon: <Tag aria-hidden />,
       cell: (expense) => (
         <div className="flex flex-col">
           <span>{CATEGORY_LABELS[expense.category]}</span>
@@ -92,18 +98,24 @@ export function ExpensesPage() {
     {
       key: 'pago',
       label: 'Pagó',
+      icon: <User aria-hidden />,
       cell: (expense) => expense.paidBy,
       sort: (expense) => expense.paidBy,
     },
     {
       key: 'forma',
       label: 'Forma de pago',
+      icon: <Wallet aria-hidden />,
       cell: (expense) => PAYMENT_LABELS[expense.paymentMethod],
       sort: (expense) => expense.paymentMethod,
     },
     {
       key: 'monto',
       label: 'Monto',
+      icon: <CurrencyDollar aria-hidden />,
+      align: 'right',
+      width: 140,
+      total: (rows) => formatCents(sum(rows)),
       headClass: 'text-right',
       cellClass: 'text-right tabular-nums',
       cell: (expense) => formatCents(expense.amountCents),
@@ -112,35 +124,33 @@ export function ExpensesPage() {
     {
       key: 'estado',
       label: 'Estado',
+      icon: <CircleHalf aria-hidden />,
+      width: 150,
       cell: (expense) => <ExpenseStatus expense={expense} />,
       sort: (expense) => (expense.cancelledAt ? 2 : expense.status === 'reviewed' ? 1 : 0),
     },
   ];
 
   return (
-    <CatalogPageShell
-      title="Gastos"
-      description="Lo que se pagó en cada obra. Cada gasto lleva un folio que se escribe en su ticket."
-      actions={
-        <Button onClick={() => setCapturing(true)}>
-          <Plus aria-hidden />
-          Registrar gasto
-        </Button>
-      }
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <WeekPicker weeks={weeks} selected={selected} onSelect={select} />
-        {selected ? <WeekStatusBadge status={selected.week.status} /> : null}
-      </div>
-
-      {weeksPending || (weekId !== null && isPending) ? (
-        <Spinner className="size-4" aria-label="Cargando…" />
-      ) : weekId === null ? (
+    <CatalogPageShell>
+      {!weeksPending && weekId === null ? (
         <p className="text-sm text-muted-foreground">
           Todavía no hay semanas. Registra un gasto para abrir la primera.
         </p>
       ) : (
-        <DataTableShell<Expense>
+        <RecordTable<Expense>
+          leading={
+            <>
+              <WeekPicker weeks={weeks} selected={selected} onSelect={select} />
+              {selected ? <WeekStatusBadge status={selected.week.status} /> : null}
+            </>
+          }
+          actions={
+            <Button size="sm" onClick={() => setCapturing(true)}>
+              <Plus aria-hidden />
+              Registrar gasto
+            </Button>
+          }
           metrics={[
             { label: 'Total', value: formatCents(sum(live)), spark: [] },
             { label: 'En efectivo', value: formatCents(sum(live.filter(isCash))), spark: [] },
@@ -184,12 +194,14 @@ export function ExpensesPage() {
           }}
           searchPlaceholder="Buscar por folio…"
           primaryHeader="Folio"
+          primaryIcon={<Receipt aria-hidden />}
           primaryCell={(expense) => <span className="font-mono">{expense.referenceNumber}</span>}
           primarySort={(expense) => expense.referenceNumber}
           // TODO(rgf-ds): DS-12, use the exported PRIMARY_SORT_KEY once there is one.
           defaultSort={{ key: '__primary__', dir: 'desc' }}
           columns={columns}
           rows={rows}
+          loading={weeksPending || isPending}
           getRowId={(expense) => expense.id}
           isRowCancelled={(expense) => !counts(expense)}
           rowActions={
@@ -220,6 +232,7 @@ export function ExpensesPage() {
               : undefined
           }
           entityPlural="gastos"
+          emptyDescription="Los gastos de la semana aparecen aquí con su folio, listos para revisar."
         />
       )}
 
@@ -260,20 +273,20 @@ export function ExpensesPage() {
 
 function ExpenseStatus({ expense }: { expense: Expense }) {
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex items-center gap-1">
       {expense.cancelledAt ? (
-        <Badge variant="outline" title={expense.cancelReason ?? undefined}>
+        <StatusPill tone="danger" title={expense.cancelReason ?? undefined}>
           Cancelado
-        </Badge>
+        </StatusPill>
       ) : expense.status === 'reviewed' ? (
-        <Badge variant="secondary">Revisado</Badge>
+        <StatusPill tone="success">Revisado</StatusPill>
       ) : (
-        <Badge variant="outline">Sin revisar</Badge>
+        <StatusPill tone="warning">Sin revisar</StatusPill>
       )}
       {expense.isLate ? (
-        <Badge variant="outline" title="Se registró después del corte del viernes.">
+        <StatusPill tone="info" title="Se registró después del corte del viernes.">
           Tardío
-        </Badge>
+        </StatusPill>
       ) : null}
     </div>
   );

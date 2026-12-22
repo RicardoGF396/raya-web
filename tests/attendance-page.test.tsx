@@ -20,6 +20,18 @@ const DEFAULTS = [1, 1, 1, 1, 1, 0.5, 0];
 const SITE_A = { id: 'site-a', name: 'Obra Uno', address: null, active: true, signatureCapture: false, supervisor: { id: 'sup-1', name: 'Luis Ramírez' } };
 const SITE_B = { id: 'site-b', name: 'Obra Dos', address: null, active: true, signatureCapture: false, supervisor: { id: 'sup-1', name: 'Luis Ramírez' } };
 
+const progressOf = (site: typeof SITE_A, overrides: object = {}) => ({
+  site: { id: site.id, name: site.name, signatureCapture: false, supervisor: site.supervisor },
+  people: 2,
+  openPunches: 0,
+  conflicts: 0,
+  missingWage: 0,
+  status: 'unreviewed',
+  reviewedAt: null,
+  ...overrides,
+});
+const PROGRESS = [progressOf(SITE_B), progressOf(SITE_A)];
+
 const cells = (values: Array<number | null>, overrides: Record<number, object> = {}) =>
   DATES.map((date, index) => ({
     date,
@@ -68,6 +80,10 @@ function routeApi(overrides: { week?: unknown; save?: () => Promise<unknown> } =
       return overrides.save ? overrides.save() : { saved: 1, unchanged: 0, late: false };
     }
     if (path.startsWith('/weeks/week-1/attendance')) return MATRIX;
+    if (path.startsWith('/weeks/week-1/progress')) return PROGRESS;
+    if (path.startsWith('/weeks/week-1/sites/') && path.endsWith('/review')) {
+      return { reviewedAt: '2026-12-23T18:00:00.000Z' };
+    }
     throw new Error(`Unexpected request: ${path}`);
   });
 }
@@ -117,6 +133,27 @@ describe('Asistencia', () => {
       }),
     );
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+  });
+
+  it('saves what was typed before moving to another site, instead of dropping it', async () => {
+    routeApi();
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: /^Juan Prueba, Mar 22: 1 día$/ }));
+    await user.keyboard('0');
+    const list = screen.getByRole('navigation', { name: 'Obras' });
+    await user.click(within(list).getByRole('button', { name: /Obra Dos/ }));
+
+    await waitFor(() =>
+      expect(apiFetch).toHaveBeenCalledWith('/weeks/week-1/attendance', {
+        method: 'POST',
+        body: { changes: [{ payLineId: 'line-juan', date: '2026-12-22', siteId: 'site-a', value: 0 }] },
+      }),
+    );
+    await waitFor(() =>
+      expect(apiFetch).toHaveBeenCalledWith('/weeks/week-1/attendance?siteId=site-b'),
+    );
   });
 
   it('moves with the arrows and leaves the days spent at another site alone (BR-05)', async () => {
@@ -183,19 +220,50 @@ describe('Asistencia', () => {
     );
   });
 
-  it('shows the site’s name in the picker, not its id', async () => {
+  it('lists the week’s sites with what is left on each, the open one marked', async () => {
     routeApi();
     renderPage();
-    const picker = await screen.findByRole('combobox', { name: 'Obra' });
-    await waitFor(() => expect(picker).toHaveTextContent('Obra Uno'));
-    expect(picker).not.toHaveTextContent('site-a');
+    const list = await screen.findByRole('navigation', { name: 'Obras' });
+    const open = await within(list).findByRole('button', { current: true });
+    expect(open).toHaveTextContent('Obra Uno');
+    expect(open).toHaveTextContent('Sin revisar');
+    // The week's progress is a donut that opens its detail.
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /0 de \d+ revisadas/ }));
+    expect(await screen.findByText(/0 de \d+ obras revisadas esta semana/)).toBeInTheDocument();
+  });
+
+  it('filters the sites from a menu instead of tabs', async () => {
+    routeApi();
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Filtrar las obras: Pendientes' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Todas' }));
+    expect(screen.getByRole('button', { name: 'Filtrar las obras: Todas' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Pendientes' })).not.toBeInTheDocument();
+  });
+
+  it('marks the site as reviewed and moves to the next pending one', async () => {
+    routeApi();
+    const user = userEvent.setup();
+    renderPage('/asistencia?semana=2026-12-21&obra=site-b');
+    await user.click(await screen.findByRole('button', { name: /Revisada y siguiente/ }));
+    await waitFor(() =>
+      expect(apiFetch).toHaveBeenCalledWith('/weeks/week-1/sites/site-b/review', { method: 'POST' }),
+    );
+    const list = screen.getByRole('navigation', { name: 'Obras' });
+    await waitFor(() =>
+      expect(within(list).getByRole('button', { current: true })).toHaveTextContent('Obra Uno'),
+    );
   });
 
   it('starts on the first site alphabetically when the link names none', async () => {
     routeApi();
     renderPage('/asistencia?semana=2026-12-21');
-    const picker = await screen.findByRole('combobox', { name: 'Obra' });
-    await waitFor(() => expect(picker).toHaveTextContent('Obra Dos'));
+    const list = await screen.findByRole('navigation', { name: 'Obras' });
+    await waitFor(() =>
+      expect(within(list).getByRole('button', { current: true })).toHaveTextContent('Obra Dos'),
+    );
     await waitFor(() =>
       expect(apiFetch).toHaveBeenCalledWith('/weeks/week-1/attendance?siteId=site-b'),
     );

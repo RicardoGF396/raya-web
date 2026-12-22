@@ -1,9 +1,23 @@
 import { useState } from 'react';
-import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from 'rgf-ds';
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from 'rgf-ds';
 import { Input } from '@/components/input';
 import { formatCents } from '@/lib/format';
 import { WEEKDAY_LABELS } from '@/lib/week';
-import { cellKey, isEditable, parsePesos, shownOvertime, shownValue, type PendingDay } from './matrix-model';
+import {
+  cellKey,
+  isEditable,
+  parsePesos,
+  shownOvertime,
+  shownValue,
+  type PendingDay,
+} from './matrix-model';
 import type { MatrixCell, MatrixRow } from './use-attendance';
 
 interface OvertimePopoverProps {
@@ -19,8 +33,17 @@ interface OvertimePopoverProps {
  * shows the week's sum; the popover lists the days worked here, each with its own amount, because
  * that is how it is stored and how it gets charged to a site.
  */
-export function OvertimePopover({ row, pending, readOnly, addedByHand, onSetOvertime }: OvertimePopoverProps) {
-  const total = row.cells.reduce((sum, cell) => sum + shownOvertime(cell, pending.get(cellKey(row.payLineId, cell.date))), 0);
+export function OvertimePopover({
+  row,
+  pending,
+  readOnly,
+  addedByHand,
+  onSetOvertime,
+}: OvertimePopoverProps) {
+  const total = row.cells.reduce(
+    (sum, cell) => sum + shownOvertime(cell, pending.get(cellKey(row.payLineId, cell.date))),
+    0,
+  );
   const worked = row.cells
     .map((cell, index) => ({ cell, index, edit: pending.get(cellKey(row.payLineId, cell.date)) }))
     .filter(({ cell, edit }) => (shownValue(cell, edit) ?? 0) > 0);
@@ -44,7 +67,9 @@ export function OvertimePopover({ row, pending, readOnly, addedByHand, onSetOver
           <PopoverDescription>{row.workerName}. El monto de cada día, en pesos.</PopoverDescription>
         </PopoverHeader>
         {worked.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Marca algún día trabajado para capturar sus extras.</p>
+          <p className="text-sm text-muted-foreground">
+            Marca algún día trabajado para capturar sus extras.
+          </p>
         ) : (
           <div className="flex flex-col gap-2">
             {worked.map(({ cell, index, edit }) => (

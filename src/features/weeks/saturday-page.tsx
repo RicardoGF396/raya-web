@@ -15,6 +15,7 @@ import {
   TableRow,
   toast,
 } from 'rgf-ds';
+import { PageLoader } from '@/components/page-loader';
 import { ApiError } from '@/lib/api-client';
 import { formatCents, formatDate, formatDayValue, formatWeekRange } from '@/lib/format';
 import { useConfirmSaturday, useSaturdayList, type SaturdayList } from './use-weeks';
@@ -28,7 +29,7 @@ export function SaturdayPage() {
   const { id = '' } = useParams();
   const list = useSaturdayList(id);
 
-  if (list.isPending) return <Spinner className="size-4" aria-label="Cargando…" />;
+  if (list.isPending) return <PageLoader />;
   if (list.isError) {
     const notClosed = list.error instanceof ApiError && list.error.code === 'week_not_closed';
     return (
