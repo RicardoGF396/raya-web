@@ -86,9 +86,11 @@ describe('the puesto picker', () => {
     await user.keyboard('peon');
     // Only Peón left once the list has caught up with the last letter.
     // Generous: the full suite runs in parallel and the popover takes a while to settle.
-    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1), { timeout: 5_000 });
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1), { timeout: 10_000 });
     expect(screen.getByRole('option')).toHaveTextContent('Peón');
-  });
+    // Its own limit: typing four letters into the popover takes seconds under jsdom, and the
+    // default 5 s left no room for the wait above, so a busy machine failed it.
+  }, 15_000);
 
   it('renames a puesto in its row, and the choice follows it', async () => {
     const user = userEvent.setup();
