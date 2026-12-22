@@ -26,7 +26,7 @@ export function WorkerSheet({
         // a plain `sm:max-w-2xl` is a weaker selector and loses whatever the order — the sheet
         // stays narrow and nothing says so. Repeating the variant makes the two classes conflict,
         // and the design system's `cn` drops its own before any CSS is involved.
-        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
+        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-130"
         // The design system writes its close button's own className inside SheetContent, so there
         // is no way to dress it from here: over the ficha's coloured cover a plain ghost button
         // leaves the glyph sitting on the blue with nothing behind it. Ours replaces it.

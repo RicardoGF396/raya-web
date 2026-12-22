@@ -241,10 +241,6 @@ export function CheckInPage() {
         )}
       </section>
 
-      <p className="pb-4 text-center text-xs text-muted-foreground">
-        La firma se guarda solo para registrar la asistencia en la obra. No se guardan fotos.
-      </p>
-
       <SignSheet
         target={target}
         saving={punch.isPending}
