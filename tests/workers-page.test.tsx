@@ -11,6 +11,14 @@ vi.mock('@/lib/api-client', async () => {
 });
 
 const { WorkersPage } = await import('@/features/catalog/workers-page');
+const { WorkerSheet } = await import('@/features/people/worker-sheet');
+const { useWorkerSheet } = await import('@/features/people/use-worker-sheet');
+
+/// The shell draws the one person drawer over every page; the test mounts it the same way.
+function ShellDrawer() {
+  const sheet = useWorkerSheet();
+  return <WorkerSheet workerId={sheet.workerId} onClose={sheet.close} />;
+}
 
 /// The Trabajadores table. Fictional people only.
 
@@ -74,6 +82,7 @@ function renderPage() {
           <Route path="/trabajadores" element={<WorkersPage />} />
           <Route path="/personas/:id" element={<p>Ficha abierta</p>} />
         </Routes>
+        <ShellDrawer />
       </MemoryRouter>
     </QueryClientProvider>,
   );

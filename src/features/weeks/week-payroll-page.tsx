@@ -32,6 +32,7 @@ import {
   type RecordColumn,
 } from '@/components/record-table/record-table';
 import { formatCents, formatCentsAsPesos, formatDayValue, formatWeekRange } from '@/lib/format';
+import { useWorkerSheet } from '@/features/people/use-worker-sheet';
 import { CloseWeekDialog } from './close-week-dialog';
 import { PayItemDialog } from './pay-item-dialog';
 import { PayItemsTab } from './pay-items-section';
@@ -56,6 +57,7 @@ const signedCents = (cents: number) => (cents === 0 ? '—' : formatCents(cents)
 export function WeekPayrollPage() {
   const { id = '' } = useParams();
   const { data: payroll, isPending, isError } = useWeekPayroll(id);
+  const sheet = useWorkerSheet();
   const [closing, setClosing] = useState(false);
   const [addingTo, setAddingTo] = useState<PersonPay | null>(null);
   const navigate = useNavigate();
@@ -302,7 +304,7 @@ export function WeekPayrollPage() {
             </span>
           )}
           primarySort={(person) => person.workerName}
-          primaryHref={(person) => `/personas/${person.workerId}`}
+          onPrimaryOpen={(person) => sheet.open(person.workerId)}
           columns={columns}
           rows={payroll.people}
           getRowId={(person) => person.workerId}

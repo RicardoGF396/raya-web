@@ -29,6 +29,7 @@ import {
   type RecordColumn,
   type RecordMetric,
 } from '@/components/record-table/record-table';
+import { useWorkerSheet } from '@/features/people/use-worker-sheet';
 import { CatalogPageShell } from '@/features/catalog/catalog-shell';
 import { useSelectedWeek } from '@/features/weeks/use-selected-week';
 import { WeekPicker } from '@/features/weeks/week-picker';
@@ -420,6 +421,7 @@ type EnvelopeRow = ReportOf<'envelopes'>['envelopes'][number];
 
 function EnvelopesTab({ weekId, loadingWeek, leading, actions }: TabProps) {
   const { data, loading, error } = useReportTable(weekId, 'envelopes');
+  const sheet = useWorkerSheet();
   if (error) return <ReportError />;
   const mismatch = data ? data.cashToWithdrawCents !== data.payrollCashToWithdrawCents : false;
 
@@ -484,7 +486,7 @@ function EnvelopesTab({ weekId, loadingWeek, leading, actions }: TabProps) {
           )
         }
         primarySort={(row) => row.workerName}
-        primaryHref={(row) => `/personas/${row.workerId}`}
+        onPrimaryOpen={(row) => sheet.open(row.workerId)}
         columns={columns}
         rows={data?.envelopes ?? []}
         getRowId={(row) => row.workerId}

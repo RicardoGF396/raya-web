@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import {
   Button,
   Dialog,
@@ -27,6 +26,7 @@ import {
   type CreateWorkerResult,
 } from './use-catalog';
 import { ApiError } from '@/lib/api-client';
+import { useWorkerSheet } from '@/features/people/use-worker-sheet';
 import { PositionPicker } from './position-picker';
 
 interface DialogProps {
@@ -204,7 +204,7 @@ export function NewSiteDialog({ open, onOpenChange }: DialogProps) {
 export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
   const create = useCreateWorker();
   const { data: sites } = useSites();
-  const navigate = useNavigate();
+  const sheet = useWorkerSheet();
 
   const [fullName, setFullName] = useState('');
   const [alias, setAlias] = useState('');
@@ -248,7 +248,7 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
         onSuccess: (result) => {
           if (result.worker) {
             close();
-            void navigate(`/personas/${result.worker.id}`);
+            sheet.open(result.worker.id);
             return;
           }
           setSimilar(result.similar);
@@ -274,7 +274,7 @@ export function NewWorkerDialog({ open, onOpenChange }: DialogProps) {
                   className="h-auto p-0"
                   onClick={() => {
                     close();
-                    void navigate(`/personas/${candidate.id}`);
+                    sheet.open(candidate.id);
                   }}
                 >
                   {candidate.fullName}

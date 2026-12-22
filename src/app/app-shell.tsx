@@ -1,20 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import {
-  Buildings,
-  CalendarDots,
-  CaretDown,
-  CaretRight,
-  ClipboardText,
-  FileText,
-  Handshake,
-  HardHat,
-  LinkSimple,
-  MagnifyingGlass,
-  Receipt,
-  SignOut,
-  Users,
-} from '@phosphor-icons/react';
+import { CaretDown, CaretRight, MagnifyingGlass, SignOut } from '@phosphor-icons/react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,30 +15,9 @@ import { AccountSummary } from '@/features/health/account-summary';
 import { RayaMark } from '@/components/raya-mark';
 import { SearchPalette } from '@/features/people/search-palette';
 import { RecordIcon } from '@/components/record-icon';
-
-const PRIMARY = [
-  { to: '/asistencia', label: 'Asistencia', icon: ClipboardText },
-  { to: '/gastos', label: 'Gastos', icon: Receipt },
-  { to: '/acuerdos', label: 'Acuerdos', icon: Handshake },
-  { to: '/resumen', label: 'Resumen', icon: FileText },
-] as const;
-
-const ADMIN = [
-  { to: '/semanas', label: 'Semanas', icon: CalendarDots },
-  { to: '/links', label: 'Links', icon: LinkSimple },
-] as const;
-
-const RECORDS = [
-  { to: '/obras', label: 'Obras', icon: Buildings },
-  { to: '/residentes', label: 'Residentes', icon: HardHat },
-  { to: '/trabajadores', label: 'Trabajadores', icon: Users },
-] as const;
-
-const ALL = [...PRIMARY, ...RECORDS, ...ADMIN];
-
-// Records wear the brand tile, everything else the plain glyph. The sidebar and the topbar read
-// this same set, so an entry cannot end up with one treatment in one place and another elsewhere.
-const RECORD_PATHS: ReadonlySet<string> = new Set(RECORDS.map((item) => item.to));
+import { WorkerSheet } from '@/features/people/worker-sheet';
+import { useWorkerSheet } from '@/features/people/use-worker-sheet';
+import { ADMIN, ALL, PRIMARY, RECORDS, RECORD_PATHS } from './navigation';
 
 function SectionHeader({
   label,
@@ -126,6 +91,7 @@ function NavItem({
 export function AppShell() {
   const { session, signOut } = useAuth();
   const navigate = useNavigate();
+  const sheet = useWorkerSheet();
   const { pathname } = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(true);
@@ -258,6 +224,8 @@ export function AppShell() {
       </div>
 
       <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      {/* One drawer for a person, over whatever page is open (?ficha=<id>). */}
+      <WorkerSheet workerId={sheet.workerId} onClose={sheet.close} />
     </div>
   );
 }

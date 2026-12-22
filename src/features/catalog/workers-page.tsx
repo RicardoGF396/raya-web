@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
 import {
   Briefcase,
   Buildings,
@@ -13,7 +12,7 @@ import {
 import { Alert, AlertDescription, Button, DropdownMenuItem, toast } from 'rgf-ds';
 import { EntityAvatar } from '@/components/entity-avatar';
 import { RecordTable, type RecordColumn } from '@/components/record-table/record-table';
-import { WorkerSheet } from '@/features/people/worker-sheet';
+import { useWorkerSheet } from '@/features/people/use-worker-sheet';
 import { StatusPill } from '@/components/status-pill';
 import { formatCents } from '@/lib/format';
 import { requestErrorMessage } from '@/lib/request-error';
@@ -56,21 +55,8 @@ function useDebounced(value: string, delay = 300) {
  * and filters it; this page only says which page, which filter and what was typed.
  */
 export function WorkersPage() {
-  // The open ficha lives in the URL, so a link opens it and the back button closes it.
-  const [params, setParams] = useSearchParams();
-  const cardId = params.get('ficha');
-  const openCard = (id: string) =>
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set('ficha', id);
-      return next;
-    });
-  const closeCard = () =>
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.delete('ficha');
-      return next;
-    });
+  // The ficha is the app-wide drawer (?ficha=<id>), drawn by the shell.
+  const { open: openCard } = useWorkerSheet();
   const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('activos');
@@ -275,7 +261,6 @@ export function WorkersPage() {
       )}
 
       <NewWorkerDialog open={creating} onOpenChange={setCreating} />
-      <WorkerSheet workerId={cardId} onClose={closeCard} />
     </CatalogPageShell>
   );
 }

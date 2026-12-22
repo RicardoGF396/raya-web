@@ -345,3 +345,11 @@ way to change it. The space meter in the sidebar needs green, yellow and red, so
 through a descendant selector on `[data-slot=progress-indicator]`.
 **In rgf-ds:** a `tone` prop on `Progress` (`default`, `success`, `warning`, `destructive`), or an
 `indicatorClassName`.
+
+## DS-22 · Command dialog width
+
+`CommandDialog` passes its `className` to `DialogContent`, which caps itself at `sm:max-w-sm`. A
+plain `max-w-2xl` loses to that breakpoint class, so the search palette stayed narrow and squeezed
+each person's puesto, obra and residente to a few letters. Raya passes `sm:max-w-2xl`.
+**In rgf-ds:** a `size` prop on `CommandDialog` (and `DialogContent`), or let a `max-w-*` given by
+the caller win at every breakpoint.

@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import {
-  ArrowLeft,
   ArrowsLeftRight,
   CurrencyDollar,
   FileText,
@@ -9,49 +8,19 @@ import {
   UserCircleIcon,
 } from '@phosphor-icons/react';
 import { Badge, Button, Spinner } from 'rgf-ds';
-import { usePayLineWeek, useWorkerCard, type WageEntry, type WorkerCard } from './use-people';
+import { usePayLineWeek, type WageEntry, type WorkerCard } from './use-people';
 import { TransferDialog } from './transfer-dialog';
 import { WageDialog } from './wage-dialog';
 import { formatCents, formatShortDate } from '@/lib/format';
 import { WEEKDAY_LABELS, mondayOf } from '@/lib/week';
 import { cn } from '@/lib/cn';
 import { EntityAvatar } from '@/components/entity-avatar';
-import { PageLoader } from '@/components/page-loader';
 
 /** Everything known about one person: what they are paid, and where they have been. */
+/// Old links to /personas/:id: the ficha is a drawer now, opened over Trabajadores.
 export function WorkerCardPage() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const { data: worker, isPending, isError, error } = useWorkerCard(id);
-
-  if (isPending) return <PageLoader label="Buscando…" />;
-
-  if (isError || !worker) {
-    return (
-      <div className="flex flex-col items-start gap-4 p-6">
-        <p className="text-sm text-destructive" role="alert">
-          {error instanceof Error ? error.message : 'No encontramos a esa persona.'}
-        </p>
-        <Button variant="outline" onClick={() => void navigate(-1)}>
-          <ArrowLeft aria-hidden />
-          Volver
-        </Button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
-      <div>
-        <Button variant="ghost" size="sm" onClick={() => void navigate(-1)}>
-          <ArrowLeft aria-hidden />
-          Volver
-        </Button>
-      </div>
-
-      <WorkerCardContent worker={worker} />
-    </div>
-  );
+  const { id = '' } = useParams<{ id: string }>();
+  return <Navigate to={`/trabajadores?ficha=${encodeURIComponent(id)}`} replace />;
 }
 
 /**
