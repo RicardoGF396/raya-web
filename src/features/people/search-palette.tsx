@@ -26,6 +26,15 @@ import { formatCents } from '@/lib/format';
 import { MIN_SEARCH_LENGTH, useWorkerSearch, type SearchHit } from './use-people';
 import { useWorkerSheet } from './use-worker-sheet';
 
+function useDebounced(value: string, delay: number) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  return debounced;
+}
+
 interface SearchPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -47,7 +56,10 @@ export function SearchPalette({ open, onOpenChange }: SearchPaletteProps) {
   const [term, setTerm] = useState('');
   const navigate = useNavigate();
   const sheet = useWorkerSheet();
-  const { data, isFetching, isError, error } = useWorkerSearch(term);
+  // A name is one request, not one per letter; until it goes out the panel already says it is
+  // searching.
+  const debounced = useDebounced(term.trim(), 200);
+  const { data, isFetching, isError, error } = useWorkerSearch(debounced);
 
   // A stale term behind a closed panel would show last week's answer when it opens again.
   useEffect(() => {
@@ -57,6 +69,7 @@ export function SearchPalette({ open, onOpenChange }: SearchPaletteProps) {
   const trimmed = term.trim();
   const searchingPeople = trimmed.length >= MIN_SEARCH_LENGTH;
   const hits = searchingPeople ? (data ?? []) : [];
+  const waiting = searchingPeople && (debounced !== trimmed || isFetching);
   const pages =
     trimmed === ''
       ? ALL
@@ -75,9 +88,6 @@ export function SearchPalette({ open, onOpenChange }: SearchPaletteProps) {
     onOpenChange(false);
     sheet.open(id);
   };
-
-  const nothing =
-    searchingPeople && !isFetching && !isError && hits.length === 0 && pages.length === 0;
 
   return (
     <CommandDialog
@@ -99,35 +109,49 @@ export function SearchPalette({ open, onOpenChange }: SearchPaletteProps) {
         autoFocus
       />
       <CommandList className="max-h-[26rem] px-1 pb-1">
-        {searchingPeople ? (
-          <CommandGroup heading={peopleHeading(isFetching, hits.length)}>
-            {isFetching && hits.length === 0 ? (
-              <div className="flex items-center gap-2 px-2 py-3 text-sm text-muted-foreground">
-                <Spinner className="size-4" aria-hidden />
-                Buscando…
-              </div>
-            ) : null}
-            {isError ? (
-              <div role="alert" className="px-2 py-3 text-sm text-destructive">
-                {error instanceof Error ? error.message : 'Ocurrió un error. Intenta de nuevo.'}
-              </div>
-            ) : null}
-            {!isFetching && !isError && hits.length === 0 ? (
-              <p className="px-2 py-3 text-sm text-muted-foreground">
-                Nadie coincide con ese nombre. No hacen falta acentos.
-              </p>
-            ) : null}
-            {hits.map((hit) => (
-              <WorkerHit key={hit.id} hit={hit} onSelect={() => openWorker(hit.id)} />
-            ))}
-          </CommandGroup>
-        ) : trimmed.length > 0 ? (
+        {/* The states live outside any CommandGroup: the list hides a group with no items in it,
+            which left the panel blank while a search was on its way and read as "nobody". */}
+        {searchingPeople && isError ? (
+          <div role="alert" className="px-3 py-4 text-sm text-destructive">
+            {error instanceof Error ? error.message : 'Ocurrió un error. Intenta de nuevo.'}
+          </div>
+        ) : searchingPeople && hits.length === 0 && waiting ? (
+          <div
+            role="status"
+            className="flex items-center gap-2 px-3 py-4 text-sm text-muted-foreground"
+          >
+            <Spinner className="size-4" aria-hidden />
+            Buscando a “{trimmed}”…
+          </div>
+        ) : searchingPeople && hits.length === 0 ? (
+          <p className="px-3 py-4 text-sm text-muted-foreground">
+            Nadie coincide con ese nombre. No hacen falta acentos.
+          </p>
+        ) : trimmed.length > 0 && !searchingPeople ? (
           <p className="px-3 pt-3 pb-1 text-xs text-muted-foreground">
             Escribe al menos dos letras para buscar personas.
           </p>
         ) : null}
 
-        {searchingPeople && pages.length > 0 ? <CommandSeparator className="my-1" /> : null}
+        {hits.length > 0 ? (
+          <CommandGroup
+            heading={
+              <span className="flex items-center gap-2">
+                {hits.length === 1 ? '1 persona' : `${hits.length} personas`}
+                {waiting ? <Spinner className="size-3" aria-label="Buscando" /> : null}
+              </span>
+            }
+            // The previous answer stays while the next one loads, dimmed, so the list never jumps
+            // to empty between two letters.
+            className={waiting ? 'opacity-60 transition-opacity' : undefined}
+          >
+            {hits.map((hit) => (
+              <WorkerHit key={hit.id} hit={hit} onSelect={() => openWorker(hit.id)} />
+            ))}
+          </CommandGroup>
+        ) : null}
+
+        {hits.length > 0 && pages.length > 0 ? <CommandSeparator className="my-1" /> : null}
 
         {pages.length > 0 ? (
           <CommandGroup heading="Páginas">
@@ -135,12 +159,6 @@ export function SearchPalette({ open, onOpenChange }: SearchPaletteProps) {
               <PageItem key={page.to} page={page} onSelect={() => goTo(page)} />
             ))}
           </CommandGroup>
-        ) : null}
-
-        {nothing ? (
-          <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-            Nada coincide con “{trimmed}”.
-          </p>
         ) : null}
       </CommandList>
 
@@ -165,11 +183,6 @@ export function SearchPalette({ open, onOpenChange }: SearchPaletteProps) {
       </div>
     </CommandDialog>
   );
-}
-
-function peopleHeading(fetching: boolean, count: number): string {
-  if (fetching && count === 0) return 'Personas';
-  return count === 1 ? '1 persona' : `${count} personas`;
 }
 
 function PageItem({ page, onSelect }: { page: NavEntry; onSelect: () => void }) {

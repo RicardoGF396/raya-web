@@ -256,7 +256,8 @@ export function WorkersPage() {
           entityPlural="trabajadores"
           emptyDescription="Da de alta a la primera persona para incluirla en la nómina."
           pagination={{ page, pageSize: PAGE_SIZE, total: data?.total ?? 0, onPageChange: setPage }}
-          loading={isPending || (isFetching && isPlaceholderData)}
+          // The wait before the request counts too: the rows on screen no longer answer what was typed.
+          loading={isPending || (isFetching && isPlaceholderData) || query.trim() !== term}
         />
       )}
 

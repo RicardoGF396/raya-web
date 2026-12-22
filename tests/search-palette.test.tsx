@@ -122,6 +122,17 @@ describe('SearchPalette', () => {
     expect(await screen.findByText('Página de gastos')).toBeInTheDocument();
   });
 
+  it('says it is searching while the answer is on its way, instead of a blank panel', async () => {
+    apiFetch.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+    renderPalette();
+
+    await user.type(screen.getByPlaceholderText('Busca una persona o una página…'), 'juan');
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Buscando a “juan”…');
+    expect(screen.queryByText(/nadie coincide/i)).not.toBeInTheDocument();
+  });
+
   it('says so when nobody matches', async () => {
     apiFetch.mockResolvedValue([]);
     const user = userEvent.setup();

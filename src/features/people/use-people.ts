@@ -69,6 +69,9 @@ export function useWorkerSearch(term: string) {
     queryKey: ['workers', 'search', trimmed],
     queryFn: () => apiFetch<SearchHit[]>(`/workers/search?q=${encodeURIComponent(trimmed)}`),
     enabled: trimmed.length >= MIN_SEARCH_LENGTH,
+    // Keep the last answer on screen while the next letter's is on its way, but not once the
+    // term is too short to search: then there is no answer to show.
+    placeholderData: (previous) => (trimmed.length >= MIN_SEARCH_LENGTH ? previous : undefined),
     // The same few names get typed again and again while somebody works through a list.
     staleTime: 30_000,
   });
