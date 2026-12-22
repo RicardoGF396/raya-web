@@ -17,6 +17,7 @@ import {
 import { useAuthorizeWage } from './use-people';
 import { ApiError } from '@/lib/api-client';
 import { formatCents } from '@/lib/format';
+import { parsePesos } from '@/lib/money';
 import { mondayOf } from '@/lib/week';
 
 interface WageDialogProps {
@@ -25,15 +26,6 @@ interface WageDialogProps {
   workerId: string;
   payLineId: string;
   currentWageCents: number | null;
-}
-
-/// Pesos as typed, to integer cents. Rounded because a wage is never a fraction of a centavo.
-function toCents(input: string): number | null {
-  const cleaned = input.replace(/[$\s,]/g, '');
-  if (cleaned === '') return null;
-  const amount = Number(cleaned);
-  if (!Number.isFinite(amount)) return null;
-  return Math.round(amount * 100);
 }
 
 /**
@@ -65,7 +57,7 @@ export function WageDialog({
   };
 
   const submit = () => {
-    const amountCents = toCents(amount);
+    const amountCents = parsePesos(amount);
     if (amountCents === null) {
       setFieldError('Escribe el sueldo.');
       return;

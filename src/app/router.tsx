@@ -10,6 +10,8 @@ import { WorkersPage } from '@/features/catalog/workers-page';
 import { AttendancePage } from '@/features/attendance/attendance-page';
 import { CheckInPage } from '@/features/check-in/check-in-page';
 import { LinksPage } from '@/features/links/links-page';
+import { AgreementsPage } from '@/features/agreements/agreements-page';
+import { ExpensesPage } from '@/features/expenses/expenses-page';
 import { WeeksPage } from '@/features/weeks/weeks-page';
 import { WeekPayrollPage } from '@/features/weeks/week-payroll-page';
 import { SaturdayPage } from '@/features/weeks/saturday-page';
@@ -29,7 +31,8 @@ export const router = createBrowserRouter([
           { path: 'residentes', element: <SupervisorsPage /> },
           { path: 'trabajadores', element: <WorkersPage /> },
           { path: 'asistencia', element: <AttendancePage /> },
-          { path: 'gastos', element: <PlaceholderPage title="Gastos" /> },
+          { path: 'gastos', element: <ExpensesPage /> },
+          { path: 'acuerdos', element: <AgreementsPage /> },
           { path: 'resumen', element: <PlaceholderPage title="Resumen" /> },
           { path: 'semanas', element: <WeeksPage /> },
           { path: 'semanas/:id', element: <WeekPayrollPage /> },

@@ -147,7 +147,9 @@ describe('the weeks list', () => {
 
 describe('a week’s payroll', () => {
   it('says it is preliminary and shows the envelope rounded to the peso', async () => {
-    apiFetch.mockResolvedValue(PAYROLL);
+    apiFetch.mockImplementation(async (path: string) =>
+      path.startsWith('/pay-items') ? [] : PAYROLL,
+    );
     renderAt(`/semanas/${WEEK_ID}`);
 
     expect(await screen.findByText('Preliminar')).toBeInTheDocument();
@@ -165,7 +167,9 @@ describe('a week’s payroll', () => {
         ? { week: week('open'), pendings: [] }
         : path.endsWith('/close')
           ? {}
-          : PAYROLL,
+          : path.startsWith('/pay-items')
+            ? []
+            : PAYROLL,
     );
     const user = userEvent.setup();
     renderAt(`/semanas/${WEEK_ID}`);
@@ -189,7 +193,9 @@ describe('a week’s payroll', () => {
         ? { week: week('open'), pendings: [PENDING_EXIT] }
         : path.endsWith('/close')
           ? {}
-          : PAYROLL,
+          : path.startsWith('/pay-items')
+            ? []
+            : PAYROLL,
     );
     const user = userEvent.setup();
     renderAt(`/semanas/${WEEK_ID}`);
@@ -220,12 +226,16 @@ describe('a week’s payroll', () => {
   });
 
   it('says it is closed and offers the Saturday list instead of closing', async () => {
-    apiFetch.mockResolvedValue({
-      ...PAYROLL,
-      week: week('closed'),
-      source: 'closure',
-      closedAt: '2026-12-26T18:00:00.000Z',
-    });
+    apiFetch.mockImplementation(async (path: string) =>
+      path.startsWith('/pay-items')
+        ? []
+        : {
+            ...PAYROLL,
+            week: week('closed'),
+            source: 'closure',
+            closedAt: '2026-12-26T18:00:00.000Z',
+          },
+    );
     renderAt(`/semanas/${WEEK_ID}`);
 
     expect(await screen.findByText('Cerrada')).toBeInTheDocument();

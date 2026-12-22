@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { Buildings, CalendarDots, CaretDown, CaretRight, ClipboardText, FileText, HardHat, LinkSimple, MagnifyingGlass, Receipt, SignOut, Users } from '@phosphor-icons/react';
+import { Buildings, CalendarDots, CaretDown, CaretRight, ClipboardText, FileText, Handshake, HardHat, LinkSimple, MagnifyingGlass, Receipt, SignOut, Users } from '@phosphor-icons/react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +18,7 @@ import { RecordIcon } from '@/components/record-icon';
 const PRIMARY = [
   { to: '/asistencia', label: 'Asistencia', icon: ClipboardText },
   { to: '/gastos', label: 'Gastos', icon: Receipt },
+  { to: '/acuerdos', label: 'Acuerdos', icon: Handshake },
   { to: '/resumen', label: 'Resumen', icon: FileText },
 ] as const;
 

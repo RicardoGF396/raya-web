@@ -4,6 +4,346 @@
  */
 
 export interface paths {
+    "/api/v1/agreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Los acuerdos de una semana
+         * @description Sprint 5. Por residente; pendientes, autorizados y rechazados (BR-14).
+         */
+        get: {
+            parameters: {
+                query: {
+                    weekId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                description: string;
+                                amountCents: number;
+                                beneficiary: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "approved" | "rejected";
+                                decidedBy: string | null;
+                                decidedAt: string | null;
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                supervisor: {
+                                    id: string;
+                                    name: string;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Registrar un acuerdo
+         * @description Sprint 5. No suma a ninguna obra (BR-14). Cae en la semana de hoy; después del corte, en la siguiente (BR-07).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        supervisorId: string;
+                        description: string;
+                        amountCents: number;
+                        beneficiary?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Listo */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                description: string;
+                                amountCents: number;
+                                beneficiary: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "approved" | "rejected";
+                                decidedBy: string | null;
+                                decidedAt: string | null;
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                supervisor: {
+                                    id: string;
+                                    name: string;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agreements/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Autorizar o rechazar un acuerdo
+         * @description Sprint 5. Guarda quién decidió y cuándo. Se puede cambiar mientras la semana siga abierta; cada cambio queda en el historial. Solo los autorizados se pagan (BR-14).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        decision: "approved" | "rejected";
+                        reason?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                description: string;
+                                amountCents: number;
+                                beneficiary: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "approved" | "rejected";
+                                decidedBy: string | null;
+                                decidedAt: string | null;
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                supervisor: {
+                                    id: string;
+                                    name: string;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agreements/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar un acuerdo
+         * @description Sprint 5. Deja de contar; el motivo queda en el historial.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                description: string;
+                                amountCents: number;
+                                beneficiary: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "approved" | "rejected";
+                                decidedBy: string | null;
+                                decidedAt: string | null;
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                supervisor: {
+                                    id: string;
+                                    name: string;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/weeks": {
         parameters: {
             query?: never;
@@ -1095,6 +1435,482 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Los gastos de una semana
+         * @description Sprint 5. Con su folio, obra, residente y estado; los cancelados también, marcados.
+         */
+        get: {
+            parameters: {
+                query: {
+                    weekId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                referenceNumber: string;
+                                /** @enum {string} */
+                                category: "material" | "tool" | "water_truck" | "cleaning" | "fuel" | "freight" | "repair" | "other";
+                                description: string | null;
+                                amountCents: number;
+                                paidBy: string;
+                                /** @enum {string} */
+                                paymentMethod: "cash_reimbursement" | "fuel_voucher" | "company_paid";
+                                /** @enum {string} */
+                                status: "pending" | "reviewed";
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                site: {
+                                    id: string;
+                                    name: string;
+                                    supervisor: {
+                                        id: string;
+                                        name: string;
+                                    } | null;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Registrar un gasto
+         * @description Sprint 5. Recibe un folio consecutivo G-0001 que no se reutiliza (BR-11). Cae en la semana de hoy; después del corte del viernes, en la siguiente y marcado como tardío (BR-07).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        siteId: string;
+                        /** @enum {string} */
+                        category: "material" | "tool" | "water_truck" | "cleaning" | "fuel" | "freight" | "repair" | "other";
+                        amountCents: number;
+                        paidBy: string;
+                        /** @enum {string} */
+                        paymentMethod: "cash_reimbursement" | "fuel_voucher" | "company_paid";
+                        description?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Listo */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                referenceNumber: string;
+                                /** @enum {string} */
+                                category: "material" | "tool" | "water_truck" | "cleaning" | "fuel" | "freight" | "repair" | "other";
+                                description: string | null;
+                                amountCents: number;
+                                paidBy: string;
+                                /** @enum {string} */
+                                paymentMethod: "cash_reimbursement" | "fuel_voucher" | "company_paid";
+                                /** @enum {string} */
+                                status: "pending" | "reviewed";
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                site: {
+                                    id: string;
+                                    name: string;
+                                    supervisor: {
+                                        id: string;
+                                        name: string;
+                                    } | null;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Corregir un gasto
+         * @description Sprint 5. Solo mientras no esté revisado ni cancelado y su semana siga abierta. El folio no cambia.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        siteId?: string;
+                        /** @enum {string} */
+                        category?: "material" | "tool" | "water_truck" | "cleaning" | "fuel" | "freight" | "repair" | "other";
+                        amountCents?: number;
+                        paidBy?: string;
+                        /** @enum {string} */
+                        paymentMethod?: "cash_reimbursement" | "fuel_voucher" | "company_paid";
+                        description?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                referenceNumber: string;
+                                /** @enum {string} */
+                                category: "material" | "tool" | "water_truck" | "cleaning" | "fuel" | "freight" | "repair" | "other";
+                                description: string | null;
+                                amountCents: number;
+                                paidBy: string;
+                                /** @enum {string} */
+                                paymentMethod: "cash_reimbursement" | "fuel_voucher" | "company_paid";
+                                /** @enum {string} */
+                                status: "pending" | "reviewed";
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                site: {
+                                    id: string;
+                                    name: string;
+                                    supervisor: {
+                                        id: string;
+                                        name: string;
+                                    } | null;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marcar un gasto como revisado
+         * @description Sprint 5. Después ya no se edita; si estaba mal, se cancela y se captura otro.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                referenceNumber: string;
+                                /** @enum {string} */
+                                category: "material" | "tool" | "water_truck" | "cleaning" | "fuel" | "freight" | "repair" | "other";
+                                description: string | null;
+                                amountCents: number;
+                                paidBy: string;
+                                /** @enum {string} */
+                                paymentMethod: "cash_reimbursement" | "fuel_voucher" | "company_paid";
+                                /** @enum {string} */
+                                status: "pending" | "reviewed";
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                site: {
+                                    id: string;
+                                    name: string;
+                                    supervisor: {
+                                        id: string;
+                                        name: string;
+                                    } | null;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar un gasto
+         * @description Sprint 5. Deja de sumar y conserva su folio, que ya está escrito en el ticket (BR-11). El motivo queda en el historial.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                referenceNumber: string;
+                                /** @enum {string} */
+                                category: "material" | "tool" | "water_truck" | "cleaning" | "fuel" | "freight" | "repair" | "other";
+                                description: string | null;
+                                amountCents: number;
+                                paidBy: string;
+                                /** @enum {string} */
+                                paymentMethod: "cash_reimbursement" | "fuel_voucher" | "company_paid";
+                                /** @enum {string} */
+                                status: "pending" | "reviewed";
+                                isLate: boolean;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                site: {
+                                    id: string;
+                                    name: string;
+                                    supervisor: {
+                                        id: string;
+                                        name: string;
+                                    } | null;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1374,6 +2190,267 @@ export interface paths {
                     };
                 };
                 /** @description La vista previa trae advertencias que impiden guardar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Los conceptos por persona de una semana
+         * @description Sprint 5. Apoyo de pasaje, bono, reposición, faltante y extra (BR-10), con su obra y motivo.
+         */
+        get: {
+            parameters: {
+                query: {
+                    weekId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                /** @enum {string} */
+                                type: "transport_allowance" | "bonus" | "back_pay" | "shortage" | "extra";
+                                amountCents: number;
+                                reason: string | null;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                site: {
+                                    id: string;
+                                    name: string;
+                                };
+                                payLine: {
+                                    id: string;
+                                    position: string;
+                                    worker: {
+                                        id: string;
+                                        fullName: string;
+                                        alias: string | null;
+                                    };
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Registrar un concepto
+         * @description Sprint 5. El monto va positivo; el faltante resta al calcular (BR-10). Solo en una semana abierta.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        weekId: string;
+                        /** Format: uuid */
+                        payLineId: string;
+                        /** Format: uuid */
+                        siteId: string;
+                        /** @enum {string} */
+                        type: "transport_allowance" | "bonus" | "back_pay" | "shortage" | "extra";
+                        amountCents: number;
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Listo */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                /** @enum {string} */
+                                type: "transport_allowance" | "bonus" | "back_pay" | "shortage" | "extra";
+                                amountCents: number;
+                                reason: string | null;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                site: {
+                                    id: string;
+                                    name: string;
+                                };
+                                payLine: {
+                                    id: string;
+                                    position: string;
+                                    worker: {
+                                        id: string;
+                                        fullName: string;
+                                        alias: string | null;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay-items/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar un concepto
+         * @description Sprint 5. Deja de sumar; el motivo queda en el historial.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Listo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                id: string;
+                                weekId: string;
+                                /** @enum {string} */
+                                type: "transport_allowance" | "bonus" | "back_pay" | "shortage" | "extra";
+                                amountCents: number;
+                                reason: string | null;
+                                cancelledAt: string | null;
+                                cancelReason: string | null;
+                                createdAt: string;
+                                site: {
+                                    id: string;
+                                    name: string;
+                                };
+                                payLine: {
+                                    id: string;
+                                    position: string;
+                                    worker: {
+                                        id: string;
+                                        fullName: string;
+                                        alias: string | null;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La semana está cerrada, o el registro ya no se puede cambiar */
                 422: {
                     headers: {
                         [name: string]: unknown;
