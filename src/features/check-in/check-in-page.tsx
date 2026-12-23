@@ -208,7 +208,9 @@ export function CheckInPage() {
           <Empty className="py-10">
             <EmptyHeader>
               <EmptyTitle>No hay nadie en la lista de hoy</EmptyTitle>
-              <EmptyDescription>Agrega a quien haya llegado a trabajar.</EmptyDescription>
+              <EmptyDescription>
+                Si llegó alguien que no aparece, avisa a la oficina para que lo agregue.
+              </EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
@@ -251,7 +253,6 @@ export function CheckInPage() {
           setPunchError(null);
         }}
       />
-
     </Frame>
   );
 }
