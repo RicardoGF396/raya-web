@@ -68,9 +68,7 @@ export function LinkHandOver({
           <Copy aria-hidden />
           Copiar link
         </Button> */}
-        <Button onClick={onDone}>
-          Listo
-        </Button>
+        <Button onClick={onDone}>Listo</Button>
       </DialogFooter>
     </>
   );

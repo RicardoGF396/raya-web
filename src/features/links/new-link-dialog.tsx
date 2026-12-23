@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Alert,
   AlertDescription,
   Button,
-  Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -20,7 +19,8 @@ import {
 } from 'rgf-ds';
 import { useSites } from '@/features/catalog/use-catalog';
 import { LinkHandOver } from './link-hand-over';
-import { useCreateAccessLink, type CreatedAccessLink } from './use-links';
+import { SitePicker } from './site-picker';
+import { useAccessLinks, useCreateAccessLink, type CreatedAccessLink } from './use-links';
 
 interface NewLinkDialogProps {
   open: boolean;
@@ -40,6 +40,18 @@ export function NewLinkDialog({ open, onOpenChange }: NewLinkDialogProps) {
     .filter((site) => site.signatureCapture)
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
+  const { data: links } = useAccessLinks();
+  // Who already captures each obra, so a second link for the same obra is a choice, not a slip.
+  const holders = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const link of links ?? []) {
+      if (!link.active) continue;
+      for (const site of link.sites)
+        map.set(site.id, [...(map.get(site.id) ?? []), link.holderName]);
+    }
+    return map;
+  }, [links]);
+
   const [holderName, setHolderName] = useState('');
   const [role, setRole] = useState<Role>('foreman');
   const [siteIds, setSiteIds] = useState<string[]>([]);
@@ -54,14 +66,6 @@ export function NewLinkDialog({ open, onOpenChange }: NewLinkDialogProps) {
     setCreated(null);
     create.reset();
     onOpenChange(false);
-  };
-
-  const toggleSite = (id: string, checked: boolean) => {
-    if (role === 'foreman') setSiteIds(checked ? [id] : []);
-    else
-      setSiteIds((current) =>
-        checked ? [...current, id] : current.filter((other) => other !== id),
-      );
   };
 
   const submit = () => {
@@ -118,7 +122,9 @@ export function NewLinkDialog({ open, onOpenChange }: NewLinkDialogProps) {
               </Field>
 
               <Field>
-                <FieldLabel>{role === 'foreman' ? 'Obra' : 'Obras'}</FieldLabel>
+                <FieldLabel htmlFor="link-sites">
+                  {role === 'foreman' ? 'Obra' : 'Obras'}
+                </FieldLabel>
                 {phoneSites.length === 0 ? (
                   <Alert>
                     <AlertDescription>
@@ -127,20 +133,15 @@ export function NewLinkDialog({ open, onOpenChange }: NewLinkDialogProps) {
                     </AlertDescription>
                   </Alert>
                 ) : (
-                  <div className="flex max-h-56 flex-col gap-2 overflow-y-auto rounded-md border border-border p-3">
-                    {phoneSites.map((site) => (
-                      <Label key={site.id} className="flex items-center gap-2 font-normal">
-                        <Checkbox
-                          checked={siteIds.includes(site.id)}
-                          onCheckedChange={(checked) => toggleSite(site.id, checked)}
-                        />
-                        {site.name}
-                        {site.supervisor ? (
-                          <span className="text-muted-foreground">· {site.supervisor.name}</span>
-                        ) : null}
-                      </Label>
-                    ))}
-                  </div>
+                  <SitePicker
+                    id="link-sites"
+                    sites={phoneSites}
+                    multiple={role === 'supervisor'}
+                    value={siteIds}
+                    onChange={setSiteIds}
+                    holders={holders}
+                    invalid={fieldError !== null && siteIds.length === 0}
+                  />
                 )}
               </Field>
 
