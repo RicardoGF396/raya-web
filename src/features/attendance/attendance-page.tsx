@@ -32,17 +32,17 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Skeleton,
   Spinner,
   toast,
 } from 'rgf-ds';
-import { RecordTableSkeleton, type SkeletonColumn } from '@/components/record-table/record-table';
 import { EmptyState } from '@/components/empty-state';
 import { ApiError } from '@/lib/api-client';
 import { formatWeekRange } from '@/lib/format';
 import { WeekStatusBadge } from '@/features/weeks/week-status-badge';
 import { BUSINESS_TIME_ZONE, mondayOf, shiftWeek, todayInMexico } from '@/lib/week';
 import { useSites, useSupervisors } from '@/features/catalog/use-catalog';
-import { AttendanceGrid } from './attendance-grid';
+import { AttendanceGrid, AttendanceGridSkeleton } from './attendance-grid';
 import { AddPersonPopover } from './add-person-popover';
 import { SitePanel, type SiteFilter } from './site-panel';
 import { pendingFirst } from './site-progress';
@@ -135,7 +135,10 @@ export function AttendancePage() {
     })),
   ];
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
-  const showsPanel = Boolean(week.data) && visibleSites.length > 0;
+  const loadingPage = sites.isPending || week.isPending;
+  // While the page loads the panel already takes its place, so the grid does not jump sideways
+  // when the sites arrive.
+  const showsPanel = loadingPage || (Boolean(week.data) && visibleSites.length > 0);
   // Only while a move is saving: two moves at once would race.
   const navigationLocked = moving;
 
@@ -311,7 +314,9 @@ export function AttendancePage() {
           grid loads. Below it, a row the open week fills with where it stands; empty, it hides. */}
       <Toolbar>
         {filters}
-        {site && weekOpen ? (
+        {loadingPage ? (
+          <Skeleton aria-hidden className="ml-auto h-7 w-52 shrink-0" />
+        ) : site && weekOpen ? (
           <ReviewActions
             reviewed={current?.status === 'reviewed'}
             busy={moving || review.isPending}
@@ -329,7 +334,7 @@ export function AttendancePage() {
         {showsPanel && panelOpen ? (
           <SitePanel
             progress={progressList}
-            loading={progress.isPending}
+            loading={loadingPage || progress.isPending}
             selectedId={site?.id}
             filter={filter}
             onFilterChange={setFilter}
@@ -338,8 +343,8 @@ export function AttendancePage() {
           />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {sites.isPending || week.isPending ? (
-            <AttendanceSkeleton />
+          {loadingPage ? (
+            <AttendanceSkeleton monday={monday} toolbarSlot={slot} />
           ) : sites.isError || week.isError ? (
             <div className="p-4">
               <Alert variant="destructive">
@@ -605,7 +610,7 @@ function SiteWeek({
   }, [submit]);
 
   if (matrix.isPending) {
-    return <AttendanceSkeleton />;
+    return <AttendanceSkeleton monday={week.startsOn} toolbarSlot={toolbarSlot} />;
   }
   if (matrix.isError) {
     return (
@@ -724,23 +729,39 @@ function SiteWeek({
   );
 }
 
-/// The attendance table while it loads, laid out like the grid: person, position, the seven days,
-/// then overtime, days worked and the total.
-const ATTENDANCE_SKELETON: SkeletonColumn[] = [
-  { width: 288 },
-  { width: 160 },
-  ...Array.from({ length: 7 }, () => ({ width: 64, align: 'center' as const })),
-  { width: 128, align: 'right' },
-  { width: 96, align: 'right' },
-  { width: 144, align: 'right' },
-];
-
-function AttendanceSkeleton() {
+/**
+ * The page below the bar while the grid loads, laid out as it will be: the status row's chips and
+ * the grid itself, with its real header and rows of the same height.
+ */
+function AttendanceSkeleton({
+  monday,
+  toolbarSlot,
+}: {
+  monday: string;
+  toolbarSlot: HTMLElement | null;
+}) {
+  const dates = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
   return (
-    <RecordTableSkeleton
-      bar={false}
-      columns={ATTENDANCE_SKELETON}
-      className="min-h-0 flex-1 overflow-hidden"
-    />
+    <div role="status" aria-label="Cargando la asistencia" className="flex min-h-0 flex-1 flex-col">
+      {toolbarSlot
+        ? createPortal(
+            <span aria-hidden className="flex w-full items-center gap-2">
+              <Skeleton className="h-6 w-24" />
+              <Skeleton className="h-7 w-36" />
+              <Skeleton className="ml-auto hidden h-5 w-52 lg:block" />
+            </span>,
+            toolbarSlot,
+          )
+        : null}
+      <div className="flex min-h-0 flex-col overflow-hidden">
+        <AttendanceGridSkeleton dates={dates} />
+      </div>
+    </div>
   );
+}
+
+function addDays(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }

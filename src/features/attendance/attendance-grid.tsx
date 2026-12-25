@@ -8,6 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Skeleton,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -65,6 +66,8 @@ const BODY = 'bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))]';
 const ROW_HOVER = 'group-hover:bg-[color-mix(in_oklab,var(--muted)_90%,var(--card))]';
 // The person column stays put while the week scrolls sideways.
 const PINNED = 'sticky left-0 z-20';
+// The loading bars: the same faint tint the record tables' skeletons use.
+const BAR = 'bg-foreground/8';
 // Only once the grid has scrolled sideways: the pinned column floats over the rest.
 const PINNED_SHADOW =
   'shadow-[6px_0_8px_-6px_color-mix(in_oklab,var(--foreground)_25%,transparent)]';
@@ -162,31 +165,7 @@ export function AttendanceGrid({
       aria-label="Asistencia de la semana"
       className="w-full min-w-max border-separate border-spacing-0 text-sm tabular-nums"
     >
-      <TableHeader className="[&_tr]:border-0">
-        <TableRow className="border-0 hover:bg-transparent">
-          <TableHead className={cn(HEAD, pinned('z-30 w-72 min-w-72'))}>Persona</TableHead>
-          <TableHead className={cn(HEAD, 'min-w-40')}>
-            <HeadLabel icon={<Briefcase aria-hidden />}>Puesto</HeadLabel>
-          </TableHead>
-          {dates.map((date, index) => (
-            <TableHead key={date} className={cn(HEAD, 'w-16 min-w-16 px-0 text-center')}>
-              <span className={cn(index >= 5 && 'text-muted-foreground')}>
-                {WEEKDAY_LABELS[index]}
-              </span>{' '}
-              <span className="font-normal text-muted-foreground">{dayNumber(date)}</span>
-            </TableHead>
-          ))}
-          <TableHead className={cn(HEAD, 'w-32 min-w-32')}>
-            <HeadLabel icon={<Clock aria-hidden />}>Extras</HeadLabel>
-          </TableHead>
-          <TableHead className={cn(HEAD, 'w-24 min-w-24')}>
-            <HeadLabel icon={<Hash aria-hidden />}>Días</HeadLabel>
-          </TableHead>
-          <TableHead className={cn(HEAD, 'w-36 min-w-36')}>
-            <HeadLabel icon={<CurrencyDollar aria-hidden />}>Total</HeadLabel>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
+      <GridHeader dates={dates} personClass={pinned('z-30 w-72 min-w-72')} />
 
       <TableBody>
         {rows.map((row, rowIndex) => {
@@ -378,6 +357,117 @@ export function AttendanceGrid({
           </TableCell>
           <TableCell className={cn(GRID, 'h-10 py-0 text-right font-medium')}>
             {formatCents(totalPay)}
+          </TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  );
+}
+
+/// The grid's header row. The loading grid draws the same one: the week's days are known before
+/// the people are, so only the rows below wait.
+function GridHeader({ dates, personClass }: { dates: readonly string[]; personClass: string }) {
+  return (
+    <TableHeader className="[&_tr]:border-0">
+      <TableRow className="border-0 hover:bg-transparent">
+        <TableHead className={cn(HEAD, personClass)}>Persona</TableHead>
+        <TableHead className={cn(HEAD, 'min-w-40')}>
+          <HeadLabel icon={<Briefcase aria-hidden />}>Puesto</HeadLabel>
+        </TableHead>
+        {dates.map((date, index) => (
+          <TableHead key={date} className={cn(HEAD, 'w-16 min-w-16 px-0 text-center')}>
+            <span className={cn(index >= 5 && 'text-muted-foreground')}>
+              {WEEKDAY_LABELS[index]}
+            </span>{' '}
+            <span className="font-normal text-muted-foreground">{dayNumber(date)}</span>
+          </TableHead>
+        ))}
+        <TableHead className={cn(HEAD, 'w-32 min-w-32')}>
+          <HeadLabel icon={<Clock aria-hidden />}>Extras</HeadLabel>
+        </TableHead>
+        <TableHead className={cn(HEAD, 'w-24 min-w-24')}>
+          <HeadLabel icon={<Hash aria-hidden />}>Días</HeadLabel>
+        </TableHead>
+        <TableHead className={cn(HEAD, 'w-36 min-w-36')}>
+          <HeadLabel icon={<CurrencyDollar aria-hidden />}>Total</HeadLabel>
+        </TableHead>
+      </TableRow>
+    </TableHeader>
+  );
+}
+
+const SKELETON_ROWS = 8;
+const SKELETON_NAME_WIDTHS = ['w-36', 'w-28', 'w-40', 'w-32', 'w-24', 'w-36', 'w-28', 'w-32'];
+const SKELETON_POSITION_WIDTHS = ['w-16', 'w-12', 'w-20', 'w-14'];
+
+/**
+ * The grid while its people load, cell for cell the same as the loaded one: the real header, rows
+ * of the same height with the avatar and the day columns where they will be, and the totals row.
+ */
+export function AttendanceGridSkeleton({ dates }: { dates: readonly string[] }) {
+  const pinnedCell = cn(PINNED, 'h-9 py-0');
+  return (
+    <Table
+      aria-hidden
+      className="w-full min-w-max border-separate border-spacing-0 text-sm tabular-nums"
+    >
+      <GridHeader dates={dates} personClass={cn(PINNED, 'z-30 w-72 min-w-72')} />
+      <TableBody>
+        {Array.from({ length: SKELETON_ROWS }, (_, row) => (
+          <TableRow key={row} className="border-0 hover:bg-transparent">
+            <TableCell className={cn(GRID, 'bg-card', pinnedCell)}>
+              <div className="flex items-center gap-2">
+                <Skeleton className={cn(BAR, 'size-6 shrink-0 rounded-full')} />
+                <Skeleton
+                  className={cn(
+                    BAR,
+                    'h-3',
+                    SKELETON_NAME_WIDTHS[row % SKELETON_NAME_WIDTHS.length],
+                  )}
+                />
+              </div>
+            </TableCell>
+            <TableCell className={cn(GRID, BODY, 'h-9 py-0')}>
+              <Skeleton
+                className={cn(
+                  BAR,
+                  'h-3',
+                  SKELETON_POSITION_WIDTHS[row % SKELETON_POSITION_WIDTHS.length],
+                )}
+              />
+            </TableCell>
+            {dates.map((date) => (
+              <TableCell key={date} className={cn(GRID, BODY, 'h-9 p-0')}>
+                <Skeleton className={cn(BAR, 'mx-auto h-3 w-3')} />
+              </TableCell>
+            ))}
+            <TableCell className={cn(GRID, BODY, 'h-9 py-0')} />
+            <TableCell className={cn(GRID, BODY, 'h-9 py-0')}>
+              <Skeleton className={cn(BAR, 'ml-auto h-3 w-6')} />
+            </TableCell>
+            <TableCell className={cn(GRID, BODY, 'h-9 py-0')}>
+              <Skeleton className={cn(BAR, 'ml-auto h-3 w-20')} />
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+      <TableFooter className="border-0 bg-card font-normal">
+        <TableRow className="border-0 hover:bg-transparent">
+          <TableCell className={cn(GRID, 'bg-card', PINNED, 'h-10 py-0')}>
+            <Skeleton className={cn(BAR, 'ml-auto h-3 w-20')} />
+          </TableCell>
+          <TableCell className={cn(GRID, 'h-10 py-0')} />
+          {dates.map((date) => (
+            <TableCell key={date} className={cn(GRID, 'h-10 p-0')}>
+              <Skeleton className={cn(BAR, 'mx-auto h-3 w-4')} />
+            </TableCell>
+          ))}
+          <TableCell className={cn(GRID, 'h-10 py-0')} />
+          <TableCell className={cn(GRID, 'h-10 py-0')}>
+            <Skeleton className={cn(BAR, 'ml-auto h-3 w-8')} />
+          </TableCell>
+          <TableCell className={cn(GRID, 'h-10 py-0')}>
+            <Skeleton className={cn(BAR, 'ml-auto h-3 w-24')} />
           </TableCell>
         </TableRow>
       </TableFooter>

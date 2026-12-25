@@ -19,6 +19,9 @@ import { STATUS_COLOR, pendingFirst, progressLabel } from './site-progress';
 import type { SiteProgress } from './use-attendance';
 import { WeekProgressDonut } from './week-progress-donut';
 
+/// Name widths for the loading list, varied so it reads as names rather than stripes.
+const SKELETON_NAME_WIDTHS = ['w-32', 'w-24', 'w-40', 'w-28', 'w-36', 'w-20', 'w-32', 'w-24'];
+
 export type SiteFilter = 'pendientes' | 'todas';
 
 const FILTER_LABEL: Record<SiteFilter, string> = {
@@ -123,11 +126,26 @@ export function SitePanel({
 
       <nav className="min-h-0 flex-1 overflow-y-auto" aria-label="Obras">
         {loading ? (
-          <div className="flex flex-col gap-1.5 p-1.5">
-            {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-11 w-full" />
+          // Shaped like the list it stands in for: the status square, the name over its
+          // capture and progress, and the head count on the right.
+          <ul aria-hidden className="flex flex-col gap-0.5">
+            {SKELETON_NAME_WIDTHS.map((width, index) => (
+              <li key={index} className="flex items-start gap-2.5 px-2.5 py-2">
+                <Skeleton className="mt-1.5 size-2 shrink-0 rounded-[2px]" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex h-5 items-center">
+                    <Skeleton className={cn('h-3', width)} />
+                  </span>
+                  <span className="flex h-4 items-center">
+                    <Skeleton className="h-2.5 w-28" />
+                  </span>
+                </span>
+                <span className="flex h-4 items-center pt-0.5">
+                  <Skeleton className="h-2.5 w-3" />
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : listed.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-10 text-center text-sm text-muted-foreground">
             <CheckCircle aria-hidden weight="fill" className="size-6 text-success" />
