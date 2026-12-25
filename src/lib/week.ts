@@ -4,9 +4,7 @@
 /// clock — not UTC's, which on a Sunday evening in Mexico is already next week.
 export function mondayOf(value: Date | string = todayInMexico()): string {
   const date = typeof value === 'string' ? new Date(`${value}T00:00:00.000Z`) : value;
-  const utc = new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
-  );
+  const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   // getUTCDay: Sunday 0 … Saturday 6. Sunday belongs to the week that started six days earlier.
   const weekday = utc.getUTCDay();
   const offset = weekday === 0 ? 6 : weekday - 1;
@@ -37,4 +35,22 @@ export function shiftWeek(monday: string, weeks: number): string {
   const date = new Date(`${monday}T00:00:00.000Z`);
   date.setUTCDate(date.getUTCDate() + weeks * 7);
   return date.toISOString().slice(0, 10);
+}
+
+/// The date `days` days after a YYYY-MM-DD date, in the same form.
+export function addDays(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/// The Mondays of the weeks that touch a month, so a week across two months shows in both.
+export function weeksOfMonth(year: number, month: number): string[] {
+  const first = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+  const last = new Date(Date.UTC(year, month + 1, 0)).toISOString().slice(0, 10);
+  const mondays: string[] = [];
+  for (let monday = mondayOf(first); monday <= last; monday = shiftWeek(monday, 1)) {
+    mondays.push(monday);
+  }
+  return mondays;
 }

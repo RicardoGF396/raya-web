@@ -33,7 +33,11 @@ export function formatDayValue(value: number): string {
 }
 
 const longDate = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long' });
-const shortDate = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat(LOCALE, {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
 const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
 const time = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
 
@@ -68,13 +72,27 @@ export function formatTime(value: Date | string): string {
 }
 
 /** "Semana del 14 al 20 de diciembre de 2026" (BR-01: Monday to Sunday). */
+/// A week in a list of weeks: "Lun 1 – Dom 7 dic", or "Lun 29 dic – Dom 4 ene" across months.
+export function formatWeekSpan(mondayValue: Date | string): string {
+  const monday = toDate(mondayValue);
+  const sunday = new Date(monday);
+  sunday.setDate(sunday.getDate() + 6);
+  const month = (date: Date) =>
+    new Intl.DateTimeFormat(LOCALE, { month: 'short' }).format(date).replace('.', '');
+  return monday.getMonth() === sunday.getMonth()
+    ? `Lun ${monday.getDate()} – Dom ${sunday.getDate()} ${month(sunday)}`
+    : `Lun ${monday.getDate()} ${month(monday)} – Dom ${sunday.getDate()} ${month(sunday)}`;
+}
+
 export function formatWeekRange(mondayValue: Date | string): string {
   const monday = toDate(mondayValue);
   const sunday = new Date(monday);
   sunday.setDate(sunday.getDate() + 6);
 
   const sameMonth = monday.getMonth() === sunday.getMonth();
-  const monthYear = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(sunday);
+  const monthYear = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(
+    sunday,
+  );
 
   if (sameMonth) {
     return `Semana del ${monday.getDate()} al ${sunday.getDate()} de ${monthYear}`;

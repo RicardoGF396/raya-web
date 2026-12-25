@@ -12,8 +12,6 @@ import { useSearchParams } from 'react-router';
 import {
   Buildings,
   CalendarPlus,
-  CaretLeft,
-  CaretRight,
   CheckCircle,
   Clock,
   DeviceMobile,
@@ -24,7 +22,6 @@ import {
   Alert,
   AlertDescription,
   Button,
-  ButtonGroup,
   Kbd,
   KbdGroup,
   Select,
@@ -38,9 +35,10 @@ import {
 } from 'rgf-ds';
 import { EmptyState } from '@/components/empty-state';
 import { ApiError } from '@/lib/api-client';
-import { formatWeekRange } from '@/lib/format';
 import { WeekStatusBadge } from '@/features/weeks/week-status-badge';
-import { BUSINESS_TIME_ZONE, mondayOf, shiftWeek, todayInMexico } from '@/lib/week';
+import { WeekNavigator } from '@/features/weeks/week-navigator';
+import { useWeekSummaries } from '@/features/weeks/use-weeks';
+import { addDays, BUSINESS_TIME_ZONE, mondayOf, todayInMexico } from '@/lib/week';
 import { useSites, useSupervisors } from '@/features/catalog/use-catalog';
 import { AttendanceGrid, AttendanceGridSkeleton } from './attendance-grid';
 import { AddPersonPopover } from './add-person-popover';
@@ -95,6 +93,8 @@ export function AttendancePage() {
   const supervisors = useSupervisors();
   const week = useWeek(monday);
   const openWeek = useOpenWeek();
+  // Only for the picker's status of each week; the page itself reads the one week it shows.
+  const weekSummaries = useWeekSummaries();
   // The open grid's "save what is typed": every move to another site or week goes through it, so
   // switching never drops a change and never has to be refused.
   const saver = useRef<(() => Promise<boolean>) | null>(null);
@@ -243,39 +243,14 @@ export function AttendancePage() {
           <SidebarSimple aria-hidden />
         </Button>
       )}
-      <ButtonGroup>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          aria-label="Semana anterior"
-          disabled={navigationLocked}
-          onClick={() => void leaveThen(() => update({ semana: shiftWeek(monday, -1) }))}
-        >
-          <CaretLeft aria-hidden />
-        </Button>
-        <Button variant="outline" size="sm" disabled className="min-w-60 disabled:opacity-100">
-          {formatWeekRange(monday)}
-        </Button>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          aria-label="Semana siguiente"
-          disabled={navigationLocked}
-          onClick={() => void leaveThen(() => update({ semana: shiftWeek(monday, 1) }))}
-        >
-          <CaretRight aria-hidden />
-        </Button>
-      </ButtonGroup>
-      {monday !== thisMonday ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={navigationLocked}
-          onClick={() => void leaveThen(() => update({ semana: null }))}
-        >
-          Esta semana
-        </Button>
-      ) : null}
+      <WeekNavigator
+        monday={monday}
+        weeks={weekSummaries.data}
+        disabled={navigationLocked}
+        onChange={(next) =>
+          void leaveThen(() => update({ semana: next === thisMonday ? null : next }))
+        }
+      />
 
       <Select
         items={supervisorItems}
@@ -758,10 +733,4 @@ function AttendanceSkeleton({
       </div>
     </div>
   );
-}
-
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
 }
