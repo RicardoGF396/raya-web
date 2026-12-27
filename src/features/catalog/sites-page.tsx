@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Buildings, CircleHalf, DeviceMobile, HardHat, Plus } from '@phosphor-icons/react';
+import { Buildings, CircleHalf, DeviceMobile, HardHat, MapPin, Plus } from '@phosphor-icons/react';
 import { Button, DropdownMenuItem, toast } from 'rgf-ds';
 import { EntityAvatar } from '@/components/entity-avatar';
 import { RecordTable, type RecordColumn } from '@/components/record-table/record-table';
@@ -32,6 +32,32 @@ export function SitesPage() {
     });
 
   const columns: RecordColumn<Site>[] = [
+    {
+      key: 'direccion',
+      label: 'Dirección',
+      icon: <MapPin aria-hidden />,
+      width: 300,
+      cell: (site) =>
+        site.address ? (
+          <span className="truncate" title={site.address}>
+            {site.address}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">Sin dirección</span>
+        ),
+      sort: (site) => site.address ?? '',
+      editor: {
+        kind: 'text',
+        value: (site) => site.address ?? '',
+        // Emptied, the obra goes back to having no address.
+        onCommit: (site, address) =>
+          save({ id: site.id, address: address === '' ? null : address }),
+        optional: true,
+        maxLength: 300,
+        placeholder: 'Calle, número y colonia',
+      },
+      editable: (site) => site.active,
+    },
     {
       key: 'supervisor',
       label: 'Residente',
@@ -102,7 +128,9 @@ export function SitesPage() {
           filter === 'todas' ? true : filter === 'baja' ? !site.active : site.active
         }
         matchesSearch={(site, query) =>
-          `${site.name} ${site.supervisor?.name ?? ''}`.toLowerCase().includes(query.toLowerCase())
+          `${site.name} ${site.address ?? ''} ${site.supervisor?.name ?? ''}`
+            .toLowerCase()
+            .includes(query.toLowerCase())
         }
         searchPlaceholder="Buscar una obra…"
         primaryHeader="Obra"

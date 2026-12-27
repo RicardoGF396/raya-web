@@ -83,6 +83,12 @@ export type CellEditor<T> =
       onCommit: (row: T, value: string) => Promise<unknown>;
       /// What sits before the text and stays while it is edited, such as the avatar.
       prefix?: (row: T) => ReactNode;
+      /// The text may be left empty, which saves `''` (a name may not; an address may).
+      optional?: boolean;
+      /// The longest text the API takes.
+      maxLength?: number;
+      /// Shown in the empty input, such as what the field is for.
+      placeholder?: string;
     }
   | {
       kind: 'select';
@@ -401,8 +407,12 @@ export function RecordTable<T>({
       if (primaryEditor && editing?.row === rowId && editing.column === PRIMARY) {
         return (
           <TextEditor
+            label={primaryHeader}
             prefix={primaryEditor.prefix?.(record)}
             initial={primaryEditor.value(record)}
+            optional={primaryEditor.optional}
+            maxLength={primaryEditor.maxLength}
+            placeholder={primaryEditor.placeholder}
             onCommit={(value) =>
               saveCell(
                 record,
@@ -460,8 +470,12 @@ export function RecordTable<T>({
       if (editing?.row === rowId && editing.column === id) {
         return (
           <TextEditor
+            label={column.label}
             prefix={editor.prefix?.(record)}
             initial={editor.value(record)}
+            optional={editor.optional}
+            maxLength={editor.maxLength}
+            placeholder={editor.placeholder}
             onCommit={(value) =>
               saveCell(record, rowId, id, column.label, () => editor.onCommit(record, value))
             }
@@ -870,13 +884,21 @@ export function RecordTable<T>({
  * saves, Escape puts the old value back.
  */
 function TextEditor({
+  label,
   prefix,
   initial,
+  optional = false,
+  maxLength,
+  placeholder,
   onCommit,
   onDone,
 }: {
+  label: string;
   prefix?: ReactNode;
   initial: string;
+  optional?: boolean;
+  maxLength?: number;
+  placeholder?: string;
   onCommit: (value: string) => Promise<unknown>;
   onDone: () => void;
 }) {
@@ -893,7 +915,8 @@ function TextEditor({
 
   const commit = async () => {
     const next = value.trim();
-    if (next === '' || next === initial.trim()) {
+    // An emptied required field puts the old text back rather than saving nothing.
+    if ((next === '' && !optional) || next === initial.trim()) {
       onDone();
       return;
     }
@@ -926,14 +949,16 @@ function TextEditor({
         ref={input}
         value={value}
         disabled={saving}
-        aria-label="Nuevo nombre"
+        aria-label={label}
+        maxLength={maxLength}
+        placeholder={placeholder}
         spellCheck={false}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={onKeyDown}
         onBlur={() => {
           if (!saving && !cancelled.current) void commit();
         }}
-        className="h-full min-w-0 flex-1 cursor-text border-0 bg-transparent p-0 [font:inherit] text-inherit caret-primary outline-none selection:bg-primary/20 disabled:opacity-60"
+        className="h-full min-w-0 flex-1 cursor-text border-0 bg-transparent p-0 [font:inherit] text-inherit caret-primary outline-none placeholder:text-muted-foreground selection:bg-primary/20 disabled:opacity-60"
       />
       {saving ? (
         <Spinner aria-label="Guardando" className="size-3.5 shrink-0 text-muted-foreground" />
