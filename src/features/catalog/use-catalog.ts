@@ -39,9 +39,10 @@ function useCatalogMutation<TInput>(request: (input: TInput) => Promise<unknown>
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
-    onSuccess: () => {
-      for (const key of keys) void queryClient.invalidateQueries({ queryKey: [key] });
-    },
+    // Returned, so the mutation settles only once the lists hold the change: a cell that closed
+    // its editor before the refetch landed would show the old value for a moment.
+    onSuccess: () =>
+      Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
   });
 }
 

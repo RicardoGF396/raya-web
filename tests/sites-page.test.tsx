@@ -87,4 +87,44 @@ describe('the Obras table', () => {
       }),
     );
   });
+
+  it('keeps the new text on screen until the refreshed list arrives, never the old one', async () => {
+    let saved = false;
+    let deliver: () => void = () => {};
+    apiFetch.mockImplementation((path: string, options?: { method?: string }) => {
+      if (options?.method === 'PATCH') {
+        saved = true;
+        return Promise.resolve({});
+      }
+      if (path.startsWith('/sites') && saved) {
+        // The refetch after the save is slow, as it can be on a phone network.
+        return new Promise((resolve) => {
+          deliver = () =>
+            resolve([
+              site('s1', 'Obra Demo Norte', 'Calle Nueva 9'),
+              site('s2', 'Obra Demo Sur', null),
+            ]);
+        });
+      }
+      return answer(path, options);
+    });
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Av. Ejemplo 100, Col. Demo');
+    await user.click(screen.getAllByRole('button', { name: 'Editar dirección' })[0]!);
+    const field = screen.getByRole('textbox', { name: 'Dirección' });
+    await user.clear(field);
+    await user.type(field, 'Calle Nueva 9{Enter}');
+
+    await waitFor(() => expect(saved).toBe(true));
+    // Saved, but the list is not back yet: the edited text stays, still saving.
+    expect(screen.queryByText('Av. Ejemplo 100, Col. Demo')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Dirección' })).toHaveValue('Calle Nueva 9');
+    expect(screen.getByLabelText('Guardando')).toBeInTheDocument();
+
+    deliver();
+    expect(await screen.findByText('Calle Nueva 9')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Dirección' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Av. Ejemplo 100, Col. Demo')).not.toBeInTheDocument();
+  });
 });
