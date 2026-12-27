@@ -42,8 +42,7 @@ export function SupervisorsPage() {
           { value: 'active', label: <StatusPill tone="success">Activo</StatusPill> },
           { value: 'inactive', label: <StatusPill tone="neutral">De baja</StatusPill> },
         ],
-        onSelect: (supervisor, value) =>
-          void save({ id: supervisor.id, active: value === 'active' }).catch(() => undefined),
+        onSelect: (supervisor, value) => save({ id: supervisor.id, active: value === 'active' }),
       },
     },
   ];

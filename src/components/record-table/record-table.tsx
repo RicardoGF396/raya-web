@@ -36,6 +36,8 @@ import {
   InputGroupAddon,
   InputGroupInput,
   Skeleton,
+  Spinner,
+  toast,
 } from 'rgf-ds';
 import { EmptyState } from '@/components/empty-state';
 import { cn } from '@/lib/cn';
@@ -76,7 +78,8 @@ export type CellEditor<T> =
   | {
       kind: 'text';
       value: (row: T) => string;
-      /// Saves the new text. The input stays, disabled, until it resolves; a rejection keeps it open.
+      /// Saves the new text. The input stays, disabled and with a spinner, until it resolves; a
+      /// rejection keeps it open. The page says what went wrong; the table says when it worked.
       onCommit: (row: T, value: string) => Promise<unknown>;
       /// What sits before the text and stays while it is edited, such as the avatar.
       prefix?: (row: T) => ReactNode;
@@ -85,7 +88,9 @@ export type CellEditor<T> =
       kind: 'select';
       value: (row: T) => string;
       options: SelectOption[] | ((row: T) => SelectOption[]);
-      onSelect: (row: T, value: string) => void;
+      /// Saves the choice. The cell shows a spinner and takes no other choice until it resolves.
+      /// The page says what went wrong; the table says when it worked.
+      onSelect: (row: T, value: string) => Promise<unknown>;
     };
 
 export interface RecordColumn<T> {
@@ -128,6 +133,9 @@ export interface RecordTableProps<T> {
   primaryHeadClass?: string;
   primaryCell: (row: T) => ReactNode;
   primarySort?: (row: T) => string | number | null;
+  /// The row's name in words, for the toast that confirms a change. Defaults to `primarySort`
+  /// when that is text.
+  rowName?: (row: T) => string;
   primaryTotal?: (rows: T[]) => ReactNode;
   /// The row's own page: the name becomes the link to it.
   primaryHref?: (row: T) => string;
@@ -233,6 +241,7 @@ export function RecordTable<T>({
   primaryHeadClass,
   primaryCell,
   primarySort,
+  rowName,
   primaryTotal,
   primaryHref,
   onPrimaryOpen,
@@ -268,6 +277,37 @@ export function RecordTable<T>({
   });
   /// The text cell being edited: row id and column id.
   const [editing, setEditing] = useState<{ row: string; column: string } | null>(null);
+  // Cells whose change is on its way to the API, as `row:column`: each shows a spinner meanwhile.
+  const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set());
+  const nameOf = (record: T) => {
+    const name = rowName?.(record) ?? primarySort?.(record);
+    return typeof name === 'string' ? name : null;
+  };
+
+  /// Saves a cell, with its spinner while it goes and a toast once it is saved. A failure is the
+  /// page's to explain (it knows the error); here it only stops the spinner.
+  const saveCell = async (
+    record: T,
+    rowId: string,
+    column: string,
+    label: string,
+    save: () => Promise<unknown>,
+    // A rename confirms the new name, not the one the row had.
+    name: string | null = nameOf(record),
+  ) => {
+    const key = `${rowId}:${column}`;
+    setSaving((current) => new Set(current).add(key));
+    try {
+      await save();
+      toast.success('Cambio guardado', { description: name ? `${name} · ${label}` : label });
+    } finally {
+      setSaving((current) => {
+        const next = new Set(current);
+        next.delete(key);
+        return next;
+      });
+    }
+  };
   const [scrolled, setScrolled] = useState(false);
 
   const setFilter = (next: string) => {
@@ -363,7 +403,16 @@ export function RecordTable<T>({
           <TextEditor
             prefix={primaryEditor.prefix?.(record)}
             initial={primaryEditor.value(record)}
-            onCommit={(value) => primaryEditor.onCommit(record, value)}
+            onCommit={(value) =>
+              saveCell(
+                record,
+                rowId,
+                PRIMARY,
+                primaryHeader,
+                () => primaryEditor.onCommit(record, value),
+                value,
+              )
+            }
             onDone={() => setEditing(null)}
           />
         );
@@ -413,7 +462,9 @@ export function RecordTable<T>({
           <TextEditor
             prefix={editor.prefix?.(record)}
             initial={editor.value(record)}
-            onCommit={(value) => editor.onCommit(record, value)}
+            onCommit={(value) =>
+              saveCell(record, rowId, id, column.label, () => editor.onCommit(record, value))
+            }
             onDone={() => setEditing(null)}
           />
         );
@@ -432,23 +483,33 @@ export function RecordTable<T>({
 
     const options = typeof editor.options === 'function' ? editor.options(record) : editor.options;
     const selected = editor.value(record);
+    const busy = saving.has(`${rowId}:${id}`);
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
+          disabled={busy}
           render={
             <button
               type="button"
               aria-label={`Cambiar ${column.label.toLowerCase()}`}
-              className="group/cell flex h-full w-full items-center gap-2 text-left outline-none"
+              aria-busy={busy || undefined}
+              className="group/cell flex h-full w-full items-center gap-2 text-left outline-none disabled:cursor-progress"
             />
           }
         >
-          <span className="min-w-0 flex-1 truncate">{column.cell(record)}</span>
-          {/* The chevron says "this is a choice" only when the pointer is on it. */}
-          <CaretDown
-            aria-hidden
-            className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/cell:opacity-100 group-focus-visible/cell:opacity-100 group-data-[popup-open]/cell:opacity-100"
-          />
+          <span className={cn('min-w-0 flex-1 truncate transition-opacity', busy && 'opacity-50')}>
+            {column.cell(record)}
+          </span>
+          {busy ? (
+            // While the change is on its way the cell says so, where the chevron would be.
+            <Spinner aria-label="Guardando" className="size-3.5 shrink-0 text-muted-foreground" />
+          ) : (
+            // The chevron says "this is a choice" only when the pointer is on it.
+            <CaretDown
+              aria-hidden
+              className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/cell:opacity-100 group-focus-visible/cell:opacity-100 group-data-[popup-open]/cell:opacity-100"
+            />
+          )}
         </DropdownMenuTrigger>
         {/* TODO(rgf-ds): DropdownMenuContent takes its trigger's width; a cell can be the width of
             the table, so the menu sizes to its options instead, within bounds (DS-20). */}
@@ -457,7 +518,10 @@ export function RecordTable<T>({
             <DropdownMenuItem
               key={option.value}
               onClick={() => {
-                if (option.value !== selected) editor.onSelect(record, option.value);
+                if (option.value === selected) return;
+                void saveCell(record, rowId, id, column.label, () =>
+                  editor.onSelect(record, option.value),
+                ).catch(() => undefined);
               }}
             >
               <span
@@ -871,6 +935,9 @@ function TextEditor({
         }}
         className="h-full min-w-0 flex-1 cursor-text border-0 bg-transparent p-0 [font:inherit] text-inherit caret-primary outline-none selection:bg-primary/20 disabled:opacity-60"
       />
+      {saving ? (
+        <Spinner aria-label="Guardando" className="size-3.5 shrink-0 text-muted-foreground" />
+      ) : null}
     </span>
   );
 }

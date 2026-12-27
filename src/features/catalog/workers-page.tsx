@@ -148,8 +148,7 @@ export function WorkersPage() {
           { value: 'yes', label: <StatusPill tone="success">Recibido</StatusPill> },
           { value: 'no', label: <StatusPill tone="warning">Falta</StatusPill> },
         ],
-        onSelect: (worker, value) =>
-          void save({ id: worker.id, contractReceived: value === 'yes' }).catch(() => undefined),
+        onSelect: (worker, value) => save({ id: worker.id, contractReceived: value === 'yes' }),
       },
     },
     {
@@ -169,8 +168,7 @@ export function WorkersPage() {
           { value: 'active', label: <StatusPill tone="success">Activo</StatusPill> },
           { value: 'inactive', label: <StatusPill tone="neutral">Dado de baja</StatusPill> },
         ],
-        onSelect: (worker, value) =>
-          void save({ id: worker.id, active: value === 'active' }).catch(() => undefined),
+        onSelect: (worker, value) => save({ id: worker.id, active: value === 'active' }),
       },
     },
   ];
@@ -215,6 +213,7 @@ export function WorkersPage() {
           columns={columns}
           rows={data?.items ?? []}
           getRowId={(worker) => worker.id}
+          rowName={(worker) => worker.fullName}
           isRowCancelled={(worker) => !worker.active && filter !== 'bajas'}
           onPrimaryOpen={(worker) => openCard(worker.id)}
           primaryEditor={{

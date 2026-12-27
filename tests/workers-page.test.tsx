@@ -10,6 +10,12 @@ vi.mock('@/lib/api-client', async () => {
   return { ...actual, apiFetch };
 });
 
+const toastSuccess = vi.fn();
+vi.mock('rgf-ds', async () => {
+  const actual = await vi.importActual<typeof import('rgf-ds')>('rgf-ds');
+  return { ...actual, toast: Object.assign(actual.toast, { success: toastSuccess }) };
+});
+
 const { WorkersPage } = await import('@/features/catalog/workers-page');
 const { WorkerSheet } = await import('@/features/people/worker-sheet');
 const { useWorkerSheet } = await import('@/features/people/use-worker-sheet');
@@ -89,6 +95,7 @@ function renderPage() {
 }
 
 beforeEach(() => {
+  toastSuccess.mockReset();
   apiFetch.mockReset();
   apiFetch.mockImplementation(answer);
 });
@@ -127,5 +134,51 @@ describe('the Trabajadores table', () => {
     expect(await within(drawer).findByRole('heading', { name: 'Beto Prueba' })).toBeInTheDocument();
     expect(within(drawer).getByText('Falta el contrato')).toBeInTheDocument();
     expect(screen.queryByText('Ficha abierta')).not.toBeInTheDocument();
+  });
+
+  it('shows a spinner in the cell while a change saves, then confirms it', async () => {
+    let finish: (value: unknown) => void = () => {};
+    apiFetch.mockImplementation((path: string, options?: { method?: string }) =>
+      options?.method === 'PATCH'
+        ? new Promise((resolve) => {
+            finish = resolve;
+          })
+        : answer(path),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Ana Ejemplo');
+
+    const cell = screen.getAllByRole('button', { name: 'Cambiar contrato' })[1]!;
+    await user.click(cell);
+    await user.click(await screen.findByRole('menuitem', { name: 'Recibido' }));
+
+    expect(apiFetch).toHaveBeenCalledWith('/workers/w2', {
+      method: 'PATCH',
+      body: { contractReceived: true },
+    });
+    expect(within(cell).getByLabelText('Guardando')).toBeInTheDocument();
+    expect(cell).toBeDisabled();
+    expect(toastSuccess).not.toHaveBeenCalled();
+
+    finish({});
+    await waitFor(() => expect(within(cell).queryByLabelText('Guardando')).not.toBeInTheDocument());
+    expect(toastSuccess).toHaveBeenCalledWith('Cambio guardado', {
+      description: 'Beto Prueba · Contrato',
+    });
+  });
+
+  it('does not confirm a change the API refused', async () => {
+    apiFetch.mockImplementation((path: string, options?: { method?: string }) =>
+      options?.method === 'PATCH' ? Promise.reject(new Error('no')) : answer(path),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Ana Ejemplo');
+    const cell = screen.getAllByRole('button', { name: 'Cambiar contrato' })[1]!;
+    await user.click(cell);
+    await user.click(await screen.findByRole('menuitem', { name: 'Recibido' }));
+    await waitFor(() => expect(cell).not.toBeDisabled());
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });

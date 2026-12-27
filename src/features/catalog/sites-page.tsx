@@ -48,9 +48,7 @@ export function SitesPage() {
           { value: NO_SUPERVISOR, label: 'Sin residente' },
         ],
         onSelect: (site, value) =>
-          void save({ id: site.id, supervisorId: value === NO_SUPERVISOR ? null : value }).catch(
-            () => undefined,
-          ),
+          save({ id: site.id, supervisorId: value === NO_SUPERVISOR ? null : value }),
       },
       editable: (site) => site.active,
     },
@@ -69,8 +67,7 @@ export function SitesPage() {
           { value: 'paper', label: 'Papel' },
           { value: 'phone', label: 'Celular con firma' },
         ],
-        onSelect: (site, value) =>
-          void save({ id: site.id, signatureCapture: value === 'phone' }).catch(() => undefined),
+        onSelect: (site, value) => save({ id: site.id, signatureCapture: value === 'phone' }),
       },
       editable: (site) => site.active,
     },
@@ -92,8 +89,7 @@ export function SitesPage() {
           { value: 'active', label: <StatusPill tone="success">Activa</StatusPill> },
           { value: 'inactive', label: <StatusPill tone="neutral">De baja</StatusPill> },
         ],
-        onSelect: (site, value) =>
-          void save({ id: site.id, active: value === 'active' }).catch(() => undefined),
+        onSelect: (site, value) => save({ id: site.id, active: value === 'active' }),
       },
     },
   ];
