@@ -30,6 +30,15 @@ function Harness({ initial = '' }: { initial?: string }) {
   );
 }
 
+/// Opens the picker and waits for its search field to take focus. Base UI moves focus into the
+/// popover a moment after the click resolves, so typing straight away sent the first letter to the
+/// trigger: "peon" became "eon", which is not an exact match and kept the create row.
+async function openPicker(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('combobox'));
+  const search = await screen.findByPlaceholderText('Busca o escribe un puesto nuevo…');
+  await waitFor(() => expect(search).toHaveFocus());
+}
+
 function renderPicker(initial?: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -60,7 +69,7 @@ describe('the puesto picker', () => {
   it('finds a puesto without its accent and picks it', async () => {
     const user = userEvent.setup();
     renderPicker();
-    await user.click(screen.getByRole('combobox'));
+    await openPicker(user);
     await user.keyboard('albanil');
     await user.click(await screen.findByRole('option', { name: /Albañil/ }));
     expect(screen.getByLabelText('Elegido')).toHaveTextContent('Albañil');
@@ -69,7 +78,7 @@ describe('the puesto picker', () => {
   it('creates what was typed when no puesto is called that', async () => {
     const user = userEvent.setup();
     renderPicker();
-    await user.click(screen.getByRole('combobox'));
+    await openPicker(user);
     await user.keyboard('Carpintero');
     await user.click(await screen.findByRole('option', { name: /Crear “Carpintero”/ }));
     expect(apiFetch).toHaveBeenCalledWith('/positions', {
@@ -82,15 +91,12 @@ describe('the puesto picker', () => {
   it('does not offer to create one that only differs in accents', async () => {
     const user = userEvent.setup();
     renderPicker();
-    await user.click(screen.getByRole('combobox'));
+    await openPicker(user);
     await user.keyboard('peon');
-    // Only Peón left once the list has caught up with the last letter.
-    // Generous: the full suite runs in parallel and the popover takes a while to settle.
-    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1), { timeout: 10_000 });
+    expect(screen.getByPlaceholderText('Busca o escribe un puesto nuevo…')).toHaveValue('peon');
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1));
     expect(screen.getByRole('option')).toHaveTextContent('Peón');
-    // Its own limit: typing four letters into the popover takes seconds under jsdom, and the
-    // default 5 s left no room for the wait above, so a busy machine failed it.
-  }, 15_000);
+  });
 
   it('renames a puesto in its row, and the choice follows it', async () => {
     const user = userEvent.setup();
