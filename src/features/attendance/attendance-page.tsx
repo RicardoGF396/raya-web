@@ -44,6 +44,7 @@ import { AttendanceGrid, AttendanceGridSkeleton } from './attendance-grid';
 import { AddPersonPopover } from './add-person-popover';
 import { SitePanel, type SiteFilter } from './site-panel';
 import { pendingFirst } from './site-progress';
+import { ALL_SUPERVISORS, pickSite, visibleSites as visibleSitesFor } from './attendance-selection';
 import {
   buildChanges,
   cellKey,
@@ -64,8 +65,6 @@ import {
   type MatrixRow,
   type Week,
 } from './use-attendance';
-
-const ALL_SUPERVISORS = 'todos';
 
 const cutoffLabel = (iso: string) =>
   new Intl.DateTimeFormat('es-MX', {
@@ -108,14 +107,10 @@ export function AttendancePage() {
   const [panelOpen, setPanelOpen] = useState(() => readPanelOpen());
 
   const visibleSites = useMemo(
-    () =>
-      (sites.data ?? [])
-        .filter((site) => supervisorId === ALL_SUPERVISORS || site.supervisor?.id === supervisorId)
-        .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    () => visibleSitesFor(sites.data, supervisorId),
     [sites.data, supervisorId],
   );
-  const requestedSite = params.get('obra');
-  const site = visibleSites.find((candidate) => candidate.id === requestedSite) ?? visibleSites[0];
+  const site = pickSite(visibleSites, params.get('obra'));
 
   const update = (changes: Record<string, string | null>) =>
     setParams((current) => {
