@@ -36,6 +36,9 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      // One copy of each, whoever imports it. Base UI keeps its menus' state in React context, so
+      // a second copy reached through rgf-ds breaks the row menu ("Base UI error #36").
+      dedupe: ['react', 'react-dom', '@base-ui/react'],
     },
     server: { port: 5173 },
     test: {
@@ -47,6 +50,8 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['./tests/setup.ts'],
       include: ['tests/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],
       exclude: ['e2e/**', 'node_modules/**'],
+      // Run rgf-ds through Vite, so the dedupe above applies to its imports in tests too.
+      server: { deps: { inline: ['rgf-ds'] } },
     },
   };
 });
