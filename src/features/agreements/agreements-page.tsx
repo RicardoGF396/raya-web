@@ -93,7 +93,9 @@ export function AgreementsPage() {
       key: 'estado',
       label: 'Estado',
       icon: <CircleHalf aria-hidden />,
-      width: 150,
+      // Two pills side by side at most (estado + "Tardío"): the widest pair is 170 px, plus the
+      // cell's padding. Narrower, the second pill is cut off with no sign that it is there.
+      width: 200,
       cell: (agreement) => <AgreementStatus agreement={agreement} />,
       sort: (agreement) => agreement.status,
     },
