@@ -2256,6 +2256,8 @@ export interface paths {
                                 version: string;
                                 environment: string;
                                 /** @enum {string} */
+                                stage: "production" | "staging" | "development";
+                                /** @enum {string} */
                                 database: "up" | "down";
                                 user: {
                                     id: string;
