@@ -17,16 +17,15 @@ vi.mock('@/lib/api-client', async () => {
   return { ...actual, apiFetch };
 });
 
-const { TransferDialog } = await import('@/features/people/transfer-dialog');
+const { TransferForm } = await import('@/features/people/transfer-form');
 
-describe('the transfer dialog', () => {
+describe('the transfer form', () => {
   it('shows the chosen site by name — Base UI shows the raw id unless the Select gets its items', async () => {
     const user = userEvent.setup();
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <TransferDialog
-          open
-          onOpenChange={() => {}}
+        <TransferForm
+          onDone={() => {}}
           workerId="worker-1"
           workerName="Juan Prueba"
           payLineId="pay-line-1"

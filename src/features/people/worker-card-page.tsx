@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import {
   ArrowsLeftRight,
@@ -9,8 +8,6 @@ import {
 } from '@phosphor-icons/react';
 import { Badge, Button, Spinner } from 'rgf-ds';
 import { usePayLineWeek, type WageEntry, type WorkerCard } from './use-people';
-import { TransferDialog } from './transfer-dialog';
-import { WageDialog } from './wage-dialog';
 import { formatCents, formatShortDate } from '@/lib/format';
 import { WEEKDAY_LABELS, mondayOf } from '@/lib/week';
 import { cn } from '@/lib/cn';
@@ -23,16 +20,24 @@ export function WorkerCardPage() {
   return <Navigate to={`/trabajadores?ficha=${encodeURIComponent(id)}`} replace />;
 }
 
+/// What a pay line's buttons ask the drawer to show in place of the ficha.
+export interface FichaAction {
+  kind: 'wage' | 'transfer';
+  payLineId: string;
+}
+
 /**
- * The ficha itself: who the person is and each of their pay lines. Shared by the page and by the
- * drawer the Trabajadores table opens, so both always show the same thing.
+ * The ficha itself: who the person is and each of their pay lines. Changing a wage or moving the
+ * person is asked of the drawer (`onAction`), which shows the form in place of the ficha.
  */
 export function WorkerCardContent({
   worker,
   compact = false,
+  onAction,
 }: {
   worker: WorkerCard;
   compact?: boolean;
+  onAction: (action: FichaAction) => void;
 }) {
   return (
     <>
@@ -88,7 +93,7 @@ export function WorkerCardContent({
       </header>
 
       {worker.payLines.map((payLine) => (
-        <PayLineCard key={payLine.id} worker={worker} payLine={payLine} />
+        <PayLineCard key={payLine.id} payLine={payLine} onAction={onAction} />
       ))}
     </>
   );
@@ -96,9 +101,14 @@ export function WorkerCardContent({
 
 type PayLine = WorkerCard['payLines'][number];
 
-function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine }) {
-  const [moving, setMoving] = useState(false);
-  const [changingWage, setChangingWage] = useState(false);
+function PayLineCard({
+  payLine,
+  onAction,
+}: {
+  payLine: PayLine;
+  onAction: (action: FichaAction) => void;
+}) {
+  const changeWage = () => onAction({ kind: 'wage', payLineId: payLine.id });
   const currentWage = payLine.wageHistory.find((wage) => wage.inForce) ?? null;
 
   return (
@@ -120,24 +130,33 @@ function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine
 
         <div className="mt-6 flex flex-col gap-2 ml-10">
           <p className="text-sm text-slate-500">Sueldo</p>
-          <p className="text-3xl font-semibold text-slate-700">
-            {currentWage
-              ? formatCents(currentWage.amountCents)
-              : 'Todavía no tiene un sueldo autorizado.'}
-          </p>
+          {currentWage ? (
+            <p className="text-3xl font-semibold text-slate-700 tabular-nums">
+              {formatCents(currentWage.amountCents)}
+            </p>
+          ) : (
+            // No wage yet is a state, not an amount: plain text and the way to fix it, instead of
+            // a sentence set in the size of a figure.
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm text-muted-foreground">Todavía no tiene un sueldo autorizado.</p>
+              <Button size="sm" variant="outline" onClick={changeWage}>
+                <CurrencyDollar aria-hidden />
+                Autorizar sueldo
+              </Button>
+            </div>
+          )}
         </div>
 
         <div className="ml-10 mt-6">
           <WeekStrip payLineId={payLine.id} />
         </div>
 
-        <section className="flex flex-col gap-2 ml-10 mt-4">
-          <h3 className="text-sm font-medium">Historial de sueldos</h3>
-          {payLine.wageHistory.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Todavía no tiene un sueldo autorizado.</p>
-          ) : (
-            // No gap between the rows: the rail that joins the dots is drawn by each row down
-            // to its own bottom edge, so a gap here would cut it into dashes.
+        {/* With no wage yet the history would only repeat what the Sueldo block just said. */}
+        {payLine.wageHistory.length > 0 ? (
+          <section className="flex flex-col gap-2 ml-10 mt-4">
+            <h3 className="text-sm font-medium">Historial de sueldos</h3>
+            {/* No gap between the rows: the rail that joins the dots is drawn by each row down
+                to its own bottom edge, so a gap here would cut it into dashes. */}
             <ul className="flex flex-col">
               {payLine.wageHistory.map((wage, index) => (
                 <WageRow
@@ -153,8 +172,8 @@ function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine
                 />
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+        ) : null}
 
         <section className="flex flex-col gap-2 mt-6 ml-10">
           <h3 className="text-sm font-medium">Movimientos entre obras</h3>
@@ -179,30 +198,19 @@ function PayLineCard({ worker, payLine }: { worker: WorkerCard; payLine: PayLine
           )}
         </section>
 
-        <TransferDialog
-          open={moving}
-          onOpenChange={setMoving}
-          workerId={worker.id}
-          workerName={worker.fullName}
-          payLineId={payLine.id}
-          currentSiteId={payLine.currentSite?.id ?? null}
-        />
-        <WageDialog
-          open={changingWage}
-          onOpenChange={setChangingWage}
-          workerId={worker.id}
-          payLineId={payLine.id}
-          currentWageCents={currentWage?.amountCents ?? null}
-        />
       </div>
       <div className="flex flex-wrap items-center gap-2 w-full justify-end py-2">
-        <Button size="default" variant="outline" onClick={() => setMoving(true)}>
+        <Button
+          size="default"
+          variant="outline"
+          onClick={() => onAction({ kind: 'transfer', payLineId: payLine.id })}
+        >
           <ArrowsLeftRight aria-hidden />
           Mover de obra
         </Button>
-        <Button size="default" variant="default" onClick={() => setChangingWage(true)}>
+        <Button size="default" variant="default" onClick={changeWage}>
           <CurrencyDollar aria-hidden />
-          Cambiar sueldo
+          {currentWage ? 'Cambiar sueldo' : 'Autorizar sueldo'}
         </Button>
       </div>
     </div>

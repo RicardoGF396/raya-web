@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { X } from '@phosphor-icons/react';
 import { Button, Sheet, SheetClose, SheetContent } from 'rgf-ds';
 import { PageLoader } from '@/components/page-loader';
+import { TransferForm } from './transfer-form';
 import { useWorkerCard } from './use-people';
-import { WorkerCardContent } from './worker-card-page';
+import { WageForm } from './wage-form';
+import { WorkerCardContent, type FichaAction } from './worker-card-page';
 
 /**
  * A person's ficha in a drawer over the table, so the list stays where it was: open one, close it,
@@ -49,7 +52,9 @@ export function WorkerSheet({
           <span className="sr-only">Cerrar</span>
         </SheetClose>
 
-        {workerId ? <WorkerSheetBody workerId={workerId} /> : null}
+        {/* Keyed by person, so opening someone else always starts on their ficha, not on a form
+            left open for the previous one. */}
+        {workerId ? <WorkerSheetBody key={workerId} workerId={workerId} /> : null}
       </SheetContent>
     </Sheet>
   );
@@ -57,20 +62,46 @@ export function WorkerSheet({
 
 function WorkerSheetBody({ workerId }: { workerId: string }) {
   const { data: worker, isPending, isError, error } = useWorkerCard(workerId);
+  // The drawer shows the ficha or, in its place, one of its forms: one layer instead of a dialog
+  // stacked over the drawer.
+  const [action, setAction] = useState<FichaAction | null>(null);
+  const backToFicha = () => setAction(null);
+
+  const payLine = action && worker?.payLines.find((line) => line.id === action.payLineId);
+  if (worker && payLine && action.kind === 'wage') {
+    return (
+      <WageForm
+        workerId={worker.id}
+        workerName={worker.fullName}
+        payLineId={payLine.id}
+        currentWageCents={payLine.wageHistory.find((wage) => wage.inForce)?.amountCents ?? null}
+        onDone={backToFicha}
+      />
+    );
+  }
+  if (worker && payLine && action.kind === 'transfer') {
+    return (
+      <TransferForm
+        workerId={worker.id}
+        workerName={worker.fullName}
+        payLineId={payLine.id}
+        currentSiteId={payLine.currentSite?.id ?? null}
+        onDone={backToFicha}
+      />
+    );
+  }
 
   return (
-    <>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 relative">
-        {isPending ? (
-          <PageLoader label="Buscando…" />
-        ) : isError || !worker ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error instanceof Error ? error.message : 'No encontramos a esa persona.'}
-          </p>
-        ) : (
-          <WorkerCardContent worker={worker} compact />
-        )}
-      </div>
-    </>
+    <div className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4">
+      {isPending ? (
+        <PageLoader label="Buscando…" />
+      ) : isError || !worker ? (
+        <p className="text-sm text-destructive" role="alert">
+          {error instanceof Error ? error.message : 'No encontramos a esa persona.'}
+        </p>
+      ) : (
+        <WorkerCardContent worker={worker} compact onAction={setAction} />
+      )}
+    </div>
   );
 }
