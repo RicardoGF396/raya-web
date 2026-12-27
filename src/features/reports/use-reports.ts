@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { apiDownload, apiFetch } from '@/lib/api-client';
 import type { ApiData } from '@/lib/api-types';
 
@@ -36,17 +36,19 @@ export const isReportType = (value: string | undefined): value is ReportType =>
 
 /// A printout is a snapshot, generated once and not refreshed under the reader. On screen, in the
 /// Resumen tabs, the same figures follow what changes elsewhere, like every other table.
+export const weekReportQuery = (weekId: string, type: ReportType, live = false) =>
+  queryOptions({
+    queryKey: ['weeks', weekId, 'report', type],
+    queryFn: () => apiFetch<Report>(`/weeks/${weekId}/reports/${type}`),
+    ...(live ? {} : { staleTime: Infinity, refetchOnWindowFocus: false }),
+  });
+
 export function useWeekReport(
   weekId: string | undefined,
   type: ReportType,
   { live = false }: { live?: boolean } = {},
 ) {
-  return useQuery({
-    queryKey: ['weeks', weekId, 'report', type],
-    queryFn: () => apiFetch<Report>(`/weeks/${weekId}/reports/${type}`),
-    enabled: Boolean(weekId),
-    ...(live ? {} : { staleTime: Infinity, refetchOnWindowFocus: false }),
-  });
+  return useQuery({ ...weekReportQuery(weekId ?? '', type, live), enabled: Boolean(weekId) });
 }
 
 /// Saves the week's workbook through a temporary link, the way a browser downloads a file.

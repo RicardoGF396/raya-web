@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { ApiData } from '@/lib/api-types';
 
@@ -17,8 +17,8 @@ export interface WorkerListParams {
   missingWage: boolean;
 }
 
-export function useWorkerList(params: WorkerListParams) {
-  return useQuery({
+export const workerListQuery = (params: WorkerListParams) =>
+  queryOptions({
     queryKey: ['workers', 'list', params],
     queryFn: () => {
       const search = new URLSearchParams({
@@ -32,8 +32,10 @@ export function useWorkerList(params: WorkerListParams) {
       if (params.supervisorId) search.set('supervisorId', params.supervisorId);
       return apiFetch<WorkerList>(`/workers?${search.toString()}`);
     },
-    // Paging or typing keeps the last page on screen until the next one arrives.
-    placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
+
+export function useWorkerList(params: WorkerListParams) {
+  // Paging or typing keeps the last page on screen until the next one arrives.
+  return useQuery({ ...workerListQuery(params), placeholderData: keepPreviousData });
 }

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { ApiBody, ApiData } from '@/lib/api-types';
 
@@ -9,12 +9,14 @@ export type ExpenseInput = ApiBody<'/api/v1/expenses', 'post'>;
 
 const key = (weekId: string) => ['expenses', weekId] as const;
 
-export function useExpenses(weekId: string | null) {
-  return useQuery({
-    queryKey: key(weekId ?? ''),
+export const expensesQuery = (weekId: string) =>
+  queryOptions({
+    queryKey: key(weekId),
     queryFn: () => apiFetch<Expense[]>(`/expenses?weekId=${weekId}`),
-    enabled: weekId !== null,
   });
+
+export function useExpenses(weekId: string | null) {
+  return useQuery({ ...expensesQuery(weekId ?? ''), enabled: weekId !== null });
 }
 
 /// An expense changes its site's cost and the cash to withdraw, so the week's payroll follows.

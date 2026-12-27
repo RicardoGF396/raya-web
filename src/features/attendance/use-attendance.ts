@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { ApiBody, ApiData } from '@/lib/api-types';
 
@@ -13,11 +13,14 @@ export type AttendanceChange = ApiBody<'/api/v1/weeks/{id}/attendance', 'post'>[
 export type SaveResult = ApiData<'/api/v1/weeks/{id}/attendance', 'post'>;
 
 /// The week starting on `monday`, or null while nobody has opened it. Reading never opens one.
-export function useWeek(monday: string) {
-  return useQuery({
+export const weekQuery = (monday: string) =>
+  queryOptions({
     queryKey: ['weeks', monday],
     queryFn: () => apiFetch<Week | null>(`/weeks?date=${monday}`),
   });
+
+export function useWeek(monday: string) {
+  return useQuery(weekQuery(monday));
 }
 
 export function useOpenWeek() {
@@ -32,10 +35,15 @@ export function useOpenWeek() {
   });
 }
 
-export function useAttendanceMatrix(weekId: string | undefined, siteId: string | undefined) {
-  return useQuery({
+export const attendanceMatrixQuery = (weekId: string, siteId: string) =>
+  queryOptions({
     queryKey: ['attendance', weekId, siteId],
     queryFn: () => apiFetch<AttendanceMatrix>(`/weeks/${weekId}/attendance?siteId=${siteId}`),
+  });
+
+export function useAttendanceMatrix(weekId: string | undefined, siteId: string | undefined) {
+  return useQuery({
+    ...attendanceMatrixQuery(weekId ?? '', siteId ?? ''),
     enabled: Boolean(weekId && siteId),
   });
 }
@@ -54,16 +62,18 @@ export type SiteProgress = ApiData<'/api/v1/weeks/{id}/progress', 'get'>[number]
 
 /// Every site of the week with what is left on it. Under ['attendance', weekId], so saving any
 /// site's days refreshes it too.
-export function useSiteProgress(weekId: string | undefined, supervisorId: string | null) {
-  return useQuery({
+export const siteProgressQuery = (weekId: string, supervisorId: string | null) =>
+  queryOptions({
     queryKey: ['attendance', weekId, 'progress', supervisorId],
     // Written out in full, both ways: the API-paths contract test reads these literals.
     queryFn: () =>
       supervisorId
         ? apiFetch<SiteProgress[]>(`/weeks/${weekId}/progress?supervisorId=${supervisorId}`)
         : apiFetch<SiteProgress[]>(`/weeks/${weekId}/progress`),
-    enabled: Boolean(weekId),
   });
+
+export function useSiteProgress(weekId: string | undefined, supervisorId: string | null) {
+  return useQuery({ ...siteProgressQuery(weekId ?? '', supervisorId), enabled: Boolean(weekId) });
 }
 
 export function useSiteReview(weekId: string | undefined) {

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { ApiBody, ApiData } from '@/lib/api-types';
 
@@ -16,11 +16,14 @@ export type SaturdayRow = SaturdayList['rows'][number];
 
 const weeksKey = ['weeks'] as const;
 
-export function useWeekSummaries() {
-  return useQuery({
+export const weekSummariesQuery = () =>
+  queryOptions({
     queryKey: [...weeksKey, 'overview'],
     queryFn: () => apiFetch<WeekSummary[]>('/weeks/overview'),
   });
+
+export function useWeekSummaries() {
+  return useQuery(weekSummariesQuery());
 }
 
 export function useWeekPayroll(weekId: string) {

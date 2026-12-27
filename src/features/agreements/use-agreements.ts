@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { ApiBody, ApiData } from '@/lib/api-types';
 
@@ -10,12 +10,14 @@ export type Decision = ApiBody<'/api/v1/agreements/{id}/decide', 'post'>['decisi
 
 const key = (weekId: string) => ['agreements', weekId] as const;
 
-export function useAgreements(weekId: string | null) {
-  return useQuery({
-    queryKey: key(weekId ?? ''),
+export const agreementsQuery = (weekId: string) =>
+  queryOptions({
+    queryKey: key(weekId),
     queryFn: () => apiFetch<Agreement[]>(`/agreements?weekId=${weekId}`),
-    enabled: weekId !== null,
   });
+
+export function useAgreements(weekId: string | null) {
+  return useQuery({ ...agreementsQuery(weekId ?? ''), enabled: weekId !== null });
 }
 
 function useAgreementMutation<TInput>(request: (input: TInput) => Promise<Agreement>) {

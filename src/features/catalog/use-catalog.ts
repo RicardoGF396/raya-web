@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { ApiData } from '@/lib/api-types';
 
@@ -19,20 +19,26 @@ export interface Site {
   supervisor: { id: string; name: string } | null;
 }
 
-export function useSites(includeInactive = false) {
-  return useQuery({
+export const sitesQuery = (includeInactive = false) =>
+  queryOptions({
     queryKey: ['sites', { includeInactive }],
     queryFn: () => apiFetch<Site[]>(`/sites?includeInactive=${includeInactive}`),
     staleTime: 60_000,
   });
+
+export function useSites(includeInactive = false) {
+  return useQuery(sitesQuery(includeInactive));
 }
 
-export function useSupervisors(includeInactive = false) {
-  return useQuery({
+export const supervisorsQuery = (includeInactive = false) =>
+  queryOptions({
     queryKey: ['supervisors', { includeInactive }],
     queryFn: () => apiFetch<Supervisor[]>(`/supervisors?includeInactive=${includeInactive}`),
     staleTime: 60_000,
   });
+
+export function useSupervisors(includeInactive = false) {
+  return useQuery(supervisorsQuery(includeInactive));
 }
 
 function useCatalogMutation<TInput>(request: (input: TInput) => Promise<unknown>, keys: string[]) {

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { ApiBody, ApiData } from '@/lib/api-types';
 
@@ -8,11 +8,14 @@ export type AccessLink = ApiData<'/api/v1/access-links', 'get'>[number];
 export type CreateAccessLinkInput = ApiBody<'/api/v1/access-links', 'post'>;
 export type CreatedAccessLink = ApiData<'/api/v1/access-links', 'post'>;
 
-export function useAccessLinks() {
-  return useQuery({
+export const accessLinksQuery = () =>
+  queryOptions({
     queryKey: ['access-links'],
     queryFn: () => apiFetch<AccessLink[]>('/access-links'),
   });
+
+export function useAccessLinks() {
+  return useQuery(accessLinksQuery());
 }
 
 export function useCreateAccessLink() {
