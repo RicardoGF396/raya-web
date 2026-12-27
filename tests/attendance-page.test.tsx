@@ -173,6 +173,23 @@ describe('Asistencia', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
+  it('marks today in the header, and no other day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-24T18:00:00Z'));
+    try {
+      routeApi();
+      renderPage();
+      await screen.findByRole('button', { name: /^Juan Prueba, Lun 21/ });
+
+      const [header] = screen.getAllByRole('rowgroup');
+      const today = header?.querySelectorAll('[aria-current="date"]') ?? [];
+      expect(today).toHaveLength(1);
+      expect(today[0]).toHaveTextContent('24');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps one tab stop for the whole grid', async () => {
     routeApi();
     renderPage();

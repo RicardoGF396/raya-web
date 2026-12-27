@@ -17,7 +17,7 @@ import { EntityAvatar } from '@/components/entity-avatar';
 import { StatusPill } from '@/components/status-pill';
 import { cn } from '@/lib/cn';
 import { formatCents, formatDayValue } from '@/lib/format';
-import { WEEKDAY_LABELS } from '@/lib/week';
+import { todayInMexico, WEEKDAY_LABELS } from '@/lib/week';
 import {
   cellKey,
   dayValueForKey,
@@ -367,6 +367,7 @@ export function AttendanceGrid({
 /// The grid's header row. The loading grid draws the same one: the week's days are known before
 /// the people are, so only the rows below wait.
 function GridHeader({ dates, personClass }: { dates: readonly string[]; personClass: string }) {
+  const today = todayInMexico();
   return (
     <TableHeader className="[&_tr]:border-0">
       <TableRow className="border-0 hover:bg-transparent">
@@ -379,7 +380,18 @@ function GridHeader({ dates, personClass }: { dates: readonly string[]; personCl
             <span className={cn(index >= 5 && 'text-muted-foreground')}>
               {WEEKDAY_LABELS[index]}
             </span>{' '}
-            <span className="font-normal text-muted-foreground">{dayNumber(date)}</span>
+            {date === today ? (
+              // TODO(rgf-ds): DS-23, rgf-ds has no --destructive-foreground token for text on red.
+              <span
+                aria-current="date"
+                title="Hoy"
+                className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-destructive px-1 font-medium text-white"
+              >
+                {dayNumber(date)}
+              </span>
+            ) : (
+              <span className="font-normal text-muted-foreground">{dayNumber(date)}</span>
+            )}
           </TableHead>
         ))}
         <TableHead className={cn(HEAD, 'w-32 min-w-32')}>

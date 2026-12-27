@@ -370,3 +370,10 @@ plain `max-w-2xl` loses to that breakpoint class, so the search palette stayed n
 each person's puesto, obra and residente to a few letters. Raya passes `sm:max-w-2xl`.
 **In rgf-ds:** a `size` prop on `CommandDialog` (and `DialogContent`), or let a `max-w-*` given by
 the caller win at every breakpoint.
+
+## DS-23 · Text colour on destructive
+
+rgf-ds has `--destructive` but no `--destructive-foreground`, so text on a red fill has no token.
+The attendance grid marks today's day number with a red badge (`bg-destructive`) and white text
+(`text-white`, in `attendance-grid.tsx`). **In rgf-ds:** add `--destructive-foreground` to the light
+and dark themes, and expose it as `text-destructive-foreground`.
