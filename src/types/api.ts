@@ -901,6 +901,7 @@ export interface paths {
                             data: {
                                 id: string;
                                 holderName: string;
+                                holderId: string;
                                 /** @enum {string} */
                                 role: "foreman" | "supervisor";
                                 active: boolean;
@@ -920,7 +921,7 @@ export interface paths {
         put?: never;
         /**
          * Crear un link de captura
-         * @description Sprint 3B. El de un encargado da acceso a una obra; el de un residente, a una o más. Solo obras con captura en celular. En la base quedan el hash del token y el token cifrado, para volver a verlo.
+         * @description Sprint 3B. Para una persona de los catálogos: el encargado es un trabajador (cobra raya) y su link da acceso a la obra donde trabaja; el residente, a sus obras. Las obras no se guardan: se leen en cada petición, solo las que tienen captura en celular. Una persona tiene a lo más un link activo. En la base quedan el hash del token y el token cifrado, para volver a verlo.
          */
         post: {
             parameters: {
@@ -932,10 +933,15 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        holderName: string;
-                        /** @enum {string} */
-                        role: "foreman" | "supervisor";
-                        siteIds: string[];
+                        /** @constant */
+                        role: "foreman";
+                        /** Format: uuid */
+                        workerId: string;
+                    } | {
+                        /** @constant */
+                        role: "supervisor";
+                        /** Format: uuid */
+                        supervisorId: string;
                     };
                 };
             };
@@ -951,6 +957,7 @@ export interface paths {
                                 link: {
                                     id: string;
                                     holderName: string;
+                                    holderId: string;
                                     /** @enum {string} */
                                     role: "foreman" | "supervisor";
                                     active: boolean;
@@ -967,7 +974,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Obras que no aplican */
+                /** @description La persona está dada de baja o no tiene obras con captura */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -982,8 +989,23 @@ export interface paths {
                         };
                     };
                 };
-                /** @description No existe alguna obra */
+                /** @description No existe el trabajador o el residente */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description La persona ya tiene un link activo */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1039,6 +1061,7 @@ export interface paths {
                             data: {
                                 id: string;
                                 holderName: string;
+                                holderId: string;
                                 /** @enum {string} */
                                 role: "foreman" | "supervisor";
                                 active: boolean;
@@ -1186,6 +1209,7 @@ export interface paths {
                                 link: {
                                     id: string;
                                     holderName: string;
+                                    holderId: string;
                                     /** @enum {string} */
                                     role: "foreman" | "supervisor";
                                     active: boolean;

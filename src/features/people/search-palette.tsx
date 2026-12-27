@@ -25,15 +25,7 @@ import { RecordIcon } from '@/components/record-icon';
 import { formatCents } from '@/lib/format';
 import { MIN_SEARCH_LENGTH, useWorkerSearch, type SearchHit } from './use-people';
 import { useWorkerSheet } from './use-worker-sheet';
-
-function useDebounced(value: string, delay: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
-}
+import { useDebounced } from '@/lib/use-debounced';
 
 interface SearchPaletteProps {
   open: boolean;

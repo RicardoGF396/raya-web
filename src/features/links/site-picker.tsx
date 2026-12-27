@@ -15,13 +15,8 @@ import {
 import type { Site } from '@/features/catalog/use-catalog';
 import { EntityAvatar } from '@/components/entity-avatar';
 import { cn } from '@/lib/cn';
+import { fold } from '@/lib/fold';
 
-/// Accents and case do not matter: "anahuac" finds "Anáhuac".
-const fold = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 
 interface SitePickerProps {
   id?: string;

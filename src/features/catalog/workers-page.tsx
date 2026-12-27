@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Briefcase,
   Buildings,
@@ -20,6 +20,7 @@ import { NewWorkerDialog } from './catalog-dialogs';
 import { CatalogPageShell } from './catalog-shell';
 import { useSites, useSupervisors, useUpdateWorker } from './use-catalog';
 import { useWorkerList, type WorkerListItem, type WorkerListParams } from './use-worker-list';
+import { useDebounced } from '@/lib/use-debounced';
 
 const PAGE_SIZE = 50;
 
@@ -39,16 +40,6 @@ function paramsFor(
 const unique = (values: Array<string | null>) => [
   ...new Set(values.filter((value): value is string => value !== null)),
 ];
-
-/// Typing waits a moment before asking the API, so a name is one request, not one per letter.
-function useDebounced(value: string, delay = 300) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
-}
 
 /**
  * The roster as a table. Six hundred people is more than a page should carry, so the API pages
