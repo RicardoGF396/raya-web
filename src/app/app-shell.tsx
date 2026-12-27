@@ -18,6 +18,7 @@ import { RecordIcon } from '@/components/record-icon';
 import { WorkerSheet } from '@/features/people/worker-sheet';
 import { useWorkerSheet } from '@/features/people/use-worker-sheet';
 import { ADMIN, ALL, PRIMARY, RECORDS, RECORD_PATHS } from './navigation';
+import { usePrefetchIntent } from './use-prefetch-intent';
 
 function SectionHeader({
   label,
@@ -53,9 +54,11 @@ function NavItem({
   icon: Icon,
   tile = false,
 }: (typeof ALL)[number] & { tile?: boolean }) {
+  const prefetch = usePrefetchIntent(to);
   return (
     <NavLink
       to={to}
+      {...prefetch}
       className={({ isActive }) =>
         [
           'group flex h-7.5 items-center gap-2 rounded-md px-2 text-[0.95rem] transition-colors',
