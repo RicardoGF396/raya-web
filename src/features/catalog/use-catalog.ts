@@ -19,11 +19,15 @@ export interface Site {
   supervisor: { id: string; name: string } | null;
 }
 
+/// Obras, residentes and puestos change only from this app, which refetches them after each change,
+/// so another read within five minutes would only bring back the same list.
+const CATALOG_STALE_MS = 5 * 60_000;
+
 export const sitesQuery = (includeInactive = false) =>
   queryOptions({
     queryKey: ['sites', { includeInactive }],
     queryFn: () => apiFetch<Site[]>(`/sites?includeInactive=${includeInactive}`),
-    staleTime: 60_000,
+    staleTime: CATALOG_STALE_MS,
   });
 
 export function useSites(includeInactive = false) {
@@ -34,7 +38,7 @@ export const supervisorsQuery = (includeInactive = false) =>
   queryOptions({
     queryKey: ['supervisors', { includeInactive }],
     queryFn: () => apiFetch<Supervisor[]>(`/supervisors?includeInactive=${includeInactive}`),
-    staleTime: 60_000,
+    staleTime: CATALOG_STALE_MS,
   });
 
 export function useSupervisors(includeInactive = false) {
@@ -146,7 +150,7 @@ export function usePositions() {
   return useQuery({
     queryKey: ['positions'],
     queryFn: () => apiFetch<Position[]>('/positions'),
-    staleTime: 60_000,
+    staleTime: CATALOG_STALE_MS,
   });
 }
 
