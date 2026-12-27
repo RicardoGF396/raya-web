@@ -86,9 +86,13 @@ body,
   backdrop-filter: blur(8px);
 }
 
-/* Menu and select options sat flush against the popup's sides (px-1.5). A little more room on each
-   side, keeping the select's right padding for its check mark.
-   TODO(rgf-ds): DS-17, the item padding belongs in the design system. */
+/* The select's list had no padding, so a highlighted option touched the popup's edges, and menu and
+   select options sat 6 px from the sides (px-1.5). Pad the list like the dropdown menu does, and give
+   the options a little more room, keeping the select's right padding for its check mark.
+   TODO(rgf-ds): DS-17, fixed in rgf-ds 0.5.1; delete this block after upgrading. */
+[data-slot='select-content'] {
+  padding: 0.25rem;
+}
 [data-slot='select-item'] {
   padding-left: 0.625rem;
 }

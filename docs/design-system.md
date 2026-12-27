@@ -309,9 +309,26 @@ Statuses in tables read as a dot in the status colour and the status's name (`St
 
 ## DS-17 · Menu and select item padding
 
-Options in `DropdownMenu` and `Select` sit 6 px from the popup's sides (`px-1.5`), which reads as
-cramped. `src/styles.css` raises the left padding (and the right one where there is no indicator) to
-10 px through `data-slot`. The padding belongs in rgf-ds.
+Two problems, one fix:
+
+- `SelectContent` has no padding around its list, so the hover background of an option runs into
+  the popup's edges. `DropdownMenuContent` already has `p-1`, so the menu does not have this.
+- Options and labels in `DropdownMenu` and `Select` sit 6 px from the popup's sides (`px-1.5`),
+  which reads as cramped.
+
+`src/styles.css` patches both through `data-slot`: 4 px of padding on `select-content`, and 10 px on
+the left of the items (and on the right too where there is no check mark).
+
+**In rgf-ds** (`packages/ui/src/components`), ready in the local commit `3b92f69` ("rgf-ds 0.5.1"),
+not yet published:
+
+- `select.tsx`: `<SelectPrimitive.List className="p-1">` in `SelectContent`; `SelectGroup` goes
+  from `scroll-my-1 p-1` to `scroll-my-1`, so a grouped list is not padded twice; `SelectItem`
+  `pl-1.5` → `pl-2.5`; `SelectLabel` `px-1.5` → `px-2.5`.
+- `dropdown-menu.tsx`: `px-1.5` → `px-2.5` on the label, item and sub-trigger; `pl-1.5` → `pl-2.5`
+  on the checkbox and radio items.
+
+**Once 0.5.1 is out:** bump `rgf-ds` here and delete the DS-17 block in `src/styles.css`.
 
 ## DS-18 · Empty state illustration
 
