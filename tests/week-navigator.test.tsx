@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WeekNavigator } from '@/features/weeks/week-navigator';
@@ -34,6 +34,16 @@ describe('weeksOfMonth', () => {
 });
 
 describe('WeekNavigator', () => {
+  // The picker marks the week holding today ("Esta semana"). Only Date is faked, so user-event's
+  // timers keep running; the expectations below were written for a Wednesday in mid-December.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-16T12:00:00-06:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('steps one week with the arrows', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();

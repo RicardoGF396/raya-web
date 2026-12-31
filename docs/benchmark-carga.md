@@ -21,8 +21,8 @@ repetido cada 5 segundos.
 | Recargar **Resumen** | 1,526 ms | 799 ms | −48 % |
 | JS a descargar para abrir la captura en celular (primera vez) | 472 KB | 297 KB | −37 % |
 
-Con un cambio más que **requiere tu aprobación** (mover las funciones a `cle1`, junto a la base),
-la recarga de Asistencia bajaría a ~428 ms y la de Resumen a ~532 ms (estimado, ver abajo).
+Con las funciones en `cle1`, junto a la base (ya configurado, entra con el siguiente deploy), la
+recarga de Asistencia bajaría a ~428 ms y la de Resumen a ~532 ms (estimado, ver abajo).
 
 ## Método
 
@@ -175,10 +175,11 @@ encabezado CORS.
 
 ## Qué no se hizo, y por qué
 
-- **Mover las funciones de `iad1` a `cle1`.** Es el mayor ahorro que queda: divide entre ~4 el
-  tiempo de servidor de los endpoints pesados. Pero es un cambio de infraestructura en producción
-  (en el proyecto de Vercel, o `"regions": ["cle1"]` en un `vercel.json` de raya-api), y queda
-  pendiente de tu aprobación. No requiere migraciones.
+- **Las funciones en `cle1` aún no corren ahí.** La región del proyecto `raya-api` en Vercel ya es
+  `cle1` (antes `iad1`), pero Vercel la aplica al siguiente deploy de producción. Se cambió en el
+  proyecto y no con un `vercel.json`, porque un `vercel.json` también movería `raya-api-staging`,
+  y su base puede estar en otra región. Para volver atrás: región `iad1` en Settings → Functions
+  y redesplegar.
 - **Push y deploy.** Los 8 commits están en `main` de cada repo, sin push. raya-web ya tenía 5
   commits sin push antes de esta tarea.
 - **Índices de base de datos.** No hacen falta: sin latencia, todos los endpoints responden en

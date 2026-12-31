@@ -405,7 +405,7 @@ export interface paths {
         put?: never;
         /**
          * Abrir la semana de una fecha
-         * @description Sprint 3. Si ya existe, la devuelve sin tocarla. Al crearla, en las obras que siguen en papel escribe lunes a viernes en 1, sábado en 0.5 y domingo en 0 (BR-01, BR-20), en la obra donde estuvo cada línea de pago ese día (BR-05). El corte queda el viernes a las 12:00 del centro de México (BR-07).
+         * @description Sprint 3. Si ya existe, la devuelve sin tocarla. La semana abre vacía en todas las obras: ningún día se llena por omisión, cada uno cuenta hasta que se captura (BR-20). El corte queda el viernes a las 12:00 del centro de México (BR-07).
          */
         post: {
             parameters: {
@@ -440,7 +440,6 @@ export interface paths {
                                     pastCutoff: boolean;
                                 };
                                 created: boolean;
-                                defaultDays: number;
                             };
                         };
                     };
