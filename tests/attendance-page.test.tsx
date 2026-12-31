@@ -75,7 +75,7 @@ function routeApi(overrides: { week?: unknown; save?: () => Promise<unknown> } =
     if (path.startsWith('/sites')) return [SITE_A, SITE_B];
     if (path.startsWith('/supervisors')) return [{ id: 'sup-1', name: 'Luis Ramírez', active: true }];
     if (path.startsWith('/weeks?date=')) return 'week' in overrides ? overrides.week : WEEK;
-    if (path === '/weeks' && options?.method === 'POST') return { week: WEEK, created: true, defaultDays: 84 };
+    if (path === '/weeks' && options?.method === 'POST') return { week: WEEK, created: true };
     if (path.startsWith('/weeks/week-1/attendance') && options?.method === 'POST') {
       return overrides.save ? overrides.save() : { saved: 1, unchanged: 0, late: false };
     }

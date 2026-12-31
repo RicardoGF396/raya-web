@@ -335,21 +335,14 @@ export function AttendancePage() {
             <EmptyState
               icon={<CalendarPlus aria-hidden />}
               title="Esta semana todavía no está abierta"
-              description="Al abrirla, las obras que siguen en papel se llenan con lunes a viernes en 1, sábado en ½ y domingo en 0, en la obra donde estuvo cada quien. Después sólo marcas las excepciones."
+              description="Abre vacía: ningún día se llena solo. Marca cada día de cada persona y sólo cuenta lo que captures."
             >
               <Button
                 disabled={openWeek.isPending}
                 onClick={() =>
                   openWeek.mutate(monday, {
                     onSuccess: (result) =>
-                      toast.success(
-                        result.created ? 'Semana abierta' : 'La semana ya estaba abierta',
-                        {
-                          description: result.created
-                            ? `Se llenaron ${result.defaultDays.toLocaleString('es-MX')} días en las obras de papel.`
-                            : undefined,
-                        },
-                      ),
+                      toast.success(result.created ? 'Semana abierta' : 'La semana ya estaba abierta'),
                     onError: (error) => toast.error(error.message),
                   })
                 }
@@ -606,7 +599,7 @@ function SiteWeek({
               {data.site.signatureCapture ? (
                 <Chip
                   icon={<DeviceMobile aria-hidden />}
-                  title="Esta obra registra con firma desde el celular, así que no recibe días por omisión. Aquí puedes corregirlos."
+                  title="Esta obra registra con firma desde el celular: sus días se llenan con las firmas. Aquí puedes corregirlos."
                 >
                   Captura en celular
                 </Chip>
